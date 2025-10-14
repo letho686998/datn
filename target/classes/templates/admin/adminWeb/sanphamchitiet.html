@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layout/Layout}">
+
+<head>
+    <title layout:title="Quản lý sản phẩm chi tiết"></title>
+
+    <style>
+        /***************************************************
+ * 1️⃣  CẤU HÌNH CHUNG TOÀN TRANG
+ ***************************************************/
+        html,
+        body {
+            height: 100%;
+            background-color: #f4f6f9;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Giữ hàng 3 cân đối khi có 4 input */
+        #spct-form .form-row .col input.form-control {
+            min-width: 0;
+            /* Ngăn tràn */
+            padding: 6px 10px;
+            /* Nhỏ gọn hơn một chút */
+        }
+
+        /* ✅ Cân lại hàng 3 có 4 input, không tràn khung */
+        #spct-form .form-row:last-child {
+            display: flex;
+            gap: 8px;
+            flex-wrap: nowrap;
+            /* ❗ Giữ tất cả 4 ô trên cùng 1 hàng */
+        }
+
+        #spct-form .form-row:last-child .col {
+            flex: 1 1 0;
+            /* Cho phép co giãn đều nhau */
+            max-width: 25%;
+            /* 4 ô vừa đủ 100% */
+            min-width: 0;
+            /* Ngăn tràn khi text dài */
+        }
+
+
+        /* Nếu màn hình nhỏ (tablet, mobile) thì tự xuống hàng */
+        @media (max-width: 992px) {
+            #spct-form .form-row:last-child .col {
+                flex: 1 1 50%;
+                /* 2 cột mỗi hàng */
+                margin-bottom: 6px;
+            }
+
+            #spct-form .form-row:last-child .col {
+                flex: 1 1 48%;
+                /* 2 ô mỗi hàng */
+                max-width: 48%;
+                margin-bottom: 6px;
+            }
+        }
+
+
+        .page-content-section {
+            height: calc(100vh - 40px);
+            box-sizing: border-box;
+            padding-bottom: 0;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            background: #fff;
+        }
+
+        /***************************************************
+         * 2️⃣  PHẦN TIÊU ĐỀ (CARD HEADER)
+         ***************************************************/
+        .card-header {
+            flex: 0 0 auto;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #007bff;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 15px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .card-header h5 {
+            margin: 0;
+            font-size: 1rem;
+            /*font-weight: 500;*/
+        }
+
+        /***************************************************
+         * 3️⃣  BỐ CỤC CHÍNH – FORM 2 CỘT
+         ***************************************************/
+        .card-body {
+            flex: 1;
+            padding: 10px 16px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: visible !important;
+        }
+
+        /* Layout tổng */
+        .spct-form {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* Cột trái (form 3 hàng) */
+        .col-left {
+            flex: 0 0 58%;
+            /* Chiếm khoảng 58% */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Cột phải (upload ảnh + nút dọc) */
+        .col-right {
+            flex: 0 0 42%;
+            /* Upload chiếm 42% */
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        /***************************************************
+         * 4️⃣  Ô NHẬP LIỆU & DROPDOWN
+         ***************************************************/
+        .form-row {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+
+        .form-row .col {
+            flex: 1;
+        }
+
+        .form-row .form-control,
+        .dropdown-input {
+            height: 34px;
+            font-size: 0.9rem;
+        }
+
+        /* Input chọn */
+        .dropdown-input {
+            cursor: pointer;
+            background-color: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            transition: box-shadow 0.2s ease-in-out;
+        }
+
+        .dropdown-input:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Danh sách thả xuống */
+        .dropdown-list {
+            display: none;
+            position: absolute;
+            top: 36px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 50;
+            padding: 4px 0;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .dropdown-list.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #e7f1ff;
+        }
+
+        /***************************************************
+ * 5️⃣  KHU VỰC UPLOAD ẢNH – GIAO DIỆN SHOPEE STYLE
+ ***************************************************/
+
+        /* 📦 Khu vực upload ảnh kiểu Shopee */
+        .upload-container {
+            flex: 1;
+            position: relative;
+            background: #fff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 10px;
+            height: 130px;
+            /* ✅ Chiều cao cố định */
+            width: calc(3 * 80px + 2 * 10px + 20px);
+            /* ✅ Rộng vừa 3 ảnh + khoảng cách */
+            max-width: 100%;
+            transition: all .3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            /* ✅ Ẩn phần tràn ra ngoài */
+            box-sizing: border-box;
+        }
+
+        .upload-container:hover {
+            border-color: #007bff;
+            background-color: #f8fbff;
+        }
+
+        /* Placeholder */
+        .upload-placeholder {
+            position: absolute;
+            /* ✅ Cho phép căn giữa tuyệt đối */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* ✅ Đưa icon + chữ chính giữa khung */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .upload-placeholder i {
+            display: block;
+            font-size: 26px;
+            margin-bottom: 4px;
+            color: #007bff;
+        }
+
+        .upload-container.has-images .upload-placeholder {
+            display: none;
+        }
+
+        /* Input file phủ toàn khung khi CHƯA có ảnh */
+        #image-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+            pointer-events: auto;
+        }
+
+        /* Khi đã có ảnh: input không nhận click và “ra khỏi đường bắn chuột” */
+        .upload-container.has-images #image-input {
+            pointer-events: none;
+            width: 1px;
+            height: 1px;
+            left: -9999px;
+            top: auto;
+        }
+
+        /***************************************************
+         * 🌫 BÓNG MỜ GỢI Ý CUỘN – BÁM MÉP NGOÀI KHUNG
+         ***************************************************/
+
+        /* Bóng mờ bên trái */
+        .upload-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45px;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient(to right, rgba(180, 180, 180, 0.55), rgba(255, 255, 255, 0));
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            z-index: 3;
+        }
+
+        /* Bóng mờ bên phải */
+        .upload-container::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 45px;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient(to left, rgba(180, 180, 180, 0.55), rgba(255, 255, 255, 0));
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            z-index: 3;
+        }
+
+        /* Khi cần hiển thị */
+        .upload-container.shadow-left::before {
+            opacity: 1;
+        }
+
+        .upload-container.shadow-right::after {
+            opacity: 1;
+        }
+
+        /***************************************************
+         * 6️⃣  ẢNH XEM TRƯỚC (PREVIEW) – HIỆU ỨNG CUỘN MƯỢT
+         ***************************************************/
+
+        /* Container hiển thị ảnh theo hàng ngang, có cuộn mượt */
+        .preview-container {
+            position: relative;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            padding: 6px;
+            scroll-behavior: smooth;
+            /* ✅ Cuộn mượt */
+            scroll-snap-type: x mandatory;
+            /* ✅ Cảm giác bám từng ảnh */
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            scrollbar-width: thin;
+            scrollbar-color: #ccc transparent;
+        }
+
+        .preview-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .preview-container::-webkit-scrollbar-thumb {
+            background-color: #bbb;
+            border-radius: 3px;
+        }
+
+        /* Box ảnh — có hiệu ứng “snap” khi cuộn */
+        .image-box,
+        .image-add-box {
+            scroll-snap-align: start;
+        }
+
+        /* Box ảnh — vừa khung */
+        .image-box {
+            width: 80px;
+            height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            background: #fff;
+            flex-shrink: 0;
+            transition: transform .2s ease, opacity .3s ease;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .image-box:hover {
+            transform: scale(1.05);
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-box.cover {
+            outline: 2px solid #22c55e;
+        }
+
+        .image-actions {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            display: flex;
+            gap: 2px;
+        }
+
+        .image-badge {
+            position: absolute;
+            left: 4px;
+            bottom: 4px;
+            font-size: 9px;
+            padding: 1px 5px;
+        }
+
+        /* Nút thêm ảnh (+) – cùng kích thước, nằm cuối cùng, cuộn theo ảnh */
+        .image-add-box {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed #007bff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007bff;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all .2s;
+            background-color: #fff;
+        }
+
+        .image-add-box:hover {
+            background-color: #e9f3ff;
+        }
+
+        /* Hiệu ứng mờ khi reset */
+        .preview-container.resetting {
+            opacity: 0.4;
+            transition: opacity .3s;
+        }
+
+        /***************************************************
+ * 7️⃣  NÚT HÀNH ĐỘNG (THÊM / LƯU / MỚI)
+ ***************************************************/
+        .btn-group-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-right: 15px;
+        }
+
+        /* Cấu trúc chung của nút */
+        .btn-group-vertical .btn {
+            width: 68px;
+            height: 30px;
+            font-size: 0.78rem;
+            padding: 3px 6px;
+            border-radius: 8px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            transition: all 0.15s ease-in-out;
+            white-space: nowrap;
+        }
+
+        /* icon nhỏ gọn */
+        .btn-group-vertical .btn i {
+            font-size: 13px;
+        }
+
+        /* Hiệu ứng hover nhẹ */
+        .btn-group-vertical .btn:hover {
+            transform: scale(1.05);
+            opacity: 0.95;
+        }
+
+        /* Khi đang nhấn (chuột chưa thả): tối nhẹ */
+        .btn:active {
+            filter: brightness(0.9);
+            transform: scale(0.97);
+            transition: none;
+        }
+
+        /* Khi thả chuột ra: sáng lại ngay */
+        .btn:focus:not(:active) {
+            filter: brightness(1) !important;
+            transform: scale(1) !important;
+            transition: all 0.1s ease-out;
+        }
+
+        /* Xóa bóng mặc định Bootstrap */
+        .btn:focus,
+        .btn:active {
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* Responsive nhỏ: chỉ hiện icon */
+        @media (max-width: 992px) {
+            .btn-group-vertical .btn {
+                width: 38px;
+                padding: 0;
+            }
+
+            .btn-group-vertical .btn span {
+                display: none;
+            }
+
+            .btn-group-vertical .btn i {
+                margin: 0;
+            }
+        }
+
+        /***************************************************
+ * 🎨  BẢNG DỮ LIỆU SẢN PHẨM CHI TIẾT — PHONG CÁCH ADMINLTE NHẸ
+ ***************************************************/
+        .table-container {
+            background: #fff;
+            margin-top: 12px;
+            flex: 1;
+            overflow-y: visible !important;   /* Không cuộn dọc */
+            overflow-x: visible !important;                 /* Cuộn ngang nếu cần */
+            border: none;                     /* ❌ Bỏ viền ngoài */
+            box-shadow: none;                 /* ❌ Bỏ bóng */
+            padding-bottom: 0;                /* Không tạo khoảng thừa dưới */
+        }
+
+        /* Thanh cuộn mảnh & tinh tế */
+        .table-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 3px;
+        }
+
+        /***************************************************
+         * 🧭 HEADER BẢNG — GỌN, CÂN CHIỀU CAO, CĂN GIỮA
+         ***************************************************/
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            color: #333;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #212529;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-align: center;
+            padding: 6px 6px;
+            border-bottom: 2px solid #dee2e6;
+            height: 30px;
+            vertical-align: middle;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        /***************************************************
+         * 📋  PHẦN NỘI DUNG (BODY)
+         ***************************************************/
+        .table tbody tr {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        /* Hiệu ứng hover nhẹ */
+        .table tbody tr:hover {
+            background-color: #f1f6ff;
+        }
+
+        /* Ô dữ liệu */
+        .table td {
+            text-align: center;
+            vertical-align: middle !important;
+            padding: 8px 6px;
+            height: 42px;
+            white-space: nowrap;
+            color: #212529;
+        }
+
+        /* Dòng được chọn */
+        .spct-row.selected {
+            background-color: #e0f0ff !important;
+            box-shadow: inset 0 0 0 1px #007bff;
+            transition: background-color 0.25s ease-in-out;
+        }
+
+        /***************************************************
+         * 📏  CỘT — CĂN CHỈNH & ĐỘ RỘNG PHÙ HỢP
+         ***************************************************/
+        .table th:nth-child(1),
+        .table td:nth-child(1) {
+            width: 45px; /* STT */
+        }
+
+        .table th:nth-child(2),
+        .table td:nth-child(2) {
+            width: 90px; /* Mã SPCT */
+        }
+
+        .table th:nth-child(3),
+        .table td:nth-child(3) {
+            min-width: 90px; /* Tên sản phẩm */
+            /*text-align: left;*/
+        }
+
+        .table th:nth-child(4),
+        .table td:nth-child(4),
+        .table th:nth-child(5),
+        .table td:nth-child(5) {
+            width: 90px; /* Màu sắc / Kích cỡ */
+        }
+
+        .table th:nth-child(6),
+        .table td:nth-child(6) {
+            width: 90px; /* Đơn giá */
+            /*text-align: right;*/
+        }
+
+        .table th:nth-child(7),
+        .table td:nth-child(7) {
+            width: 80px; /* SLT */
+        }
+
+        .table th:nth-child(8),
+        .table td:nth-child(8) {
+            width: 90px; /* Trạng thái */
+        }
+
+        .table th:nth-child(9),
+        .table td:nth-child(9) {
+            width: 70px; /* Ảnh bìa */
+        }
+
+        .table th:nth-child(10),
+        .table td:nth-child(10),
+        .table th:nth-child(12),
+        .table td:nth-child(12) {
+            min-width: 100px; /* Người tạo / Người cập nhật */
+            /*text-align: left;*/
+        }
+
+        .table th:nth-child(11),
+        .table td:nth-child(11),
+        .table th:nth-child(13),
+        .table td:nth-child(13) {
+            width: 100px; /* Ngày tạo / cập nhật */
+        }
+
+        .table th:nth-child(14),
+        .table td:nth-child(14) {
+            width: 90px; /* Thao tác */
+        }
+
+        /***************************************************
+         * 🖼️  ẢNH & NÚT TRONG CỘT THAO TÁC
+         ***************************************************/
+        .table td img {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+            background-color: #fff;
+        }
+
+        .table td .btn {
+            padding: 3px 6px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .table td .btn:hover {
+            transform: scale(1.05);
+            background-color: #f8f9fa;
+        }
+
+        /***************************************************
+         * 📱  RESPONSIVE
+         ***************************************************/
+        @media (max-width: 992px) {
+            .table {
+                font-size: 0.82rem;
+                min-width: 1100px; /* Cho phép cuộn ngang */
+            }
+        }
+
+        @media (max-width: 576px) {
+            .table th, .table td {
+                padding: 6px 4px;
+            }
+            .table-container {
+                border-radius: 6px;
+            }
+        }
+
+        /***************************************************
+ * ✂️  RÚT GỌN NỘI DUNG DÀI — HIỆU ỨNG ELLIPSIS
+ ***************************************************/
+        .table td.truncate {
+            max-width: 160px;           /* Giới hạn chiều rộng mặc định */
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+            cursor: default;
+        }
+
+        /* Riêng từng cột có độ dài khác nhau */
+        .table td.truncate.ten-san-pham { max-width: 140px; }
+        .table td.truncate.ngay-tao,
+        .table td.truncate.ngay-cap-nhat { max-width: 110px; }
+
+        .table td.truncate:hover {
+            background-color: #f1f6ff;
+        }
+
+        /***************************************************
+ * 📄 THANH PHÂN TRANG
+ ***************************************************/
+        #pagination {
+            margin-top: 8px;
+        }
+
+        .pagination .page-item .page-link {
+            color: #007bff;
+            border: none;
+            background: transparent;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #007bff;
+            color: #fff;
+            border-radius: 6px;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #aaa;
+            pointer-events: none;
+        }
+
+
+
+
+
+        /***************************************************
+         * 9️⃣  HIỆU ỨNG LOADING SHIMMER
+         ***************************************************/
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+            background: #f6f7f8;
+            background-image: linear-gradient(to right,
+            #f6f7f8 0%,
+            #edeef1 20%,
+            #f6f7f8 40%,
+            #f6f7f8 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 100%;
+            animation: shimmer 1.2s linear infinite forwards;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -800px 0;
+            }
+
+            100% {
+                background-position: 800px 0;
+            }
+        }
+
+        .skeleton-row {
+            height: 36px;
+        }
+
+        .skeleton-cell {
+            height: 14px;
+            width: 80%;
+            border-radius: 6px;
+            margin: 6px auto;
+        }
+
+        /***************************************************
+ * 🔍  TÌM KIẾM & NÚT LỌC TRẠNG THÁI TRÊN BẢNG SPCT
+ ***************************************************/
+        .search-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 4px 2px;
+        }
+
+        /* Ô tìm kiếm */
+        #search-input {
+            flex: 1 1 320px;
+            max-width: 340px;
+            height: 34px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding-left: 34px;
+            background: #fff url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="%23aaa" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85Zm-5.242 1.156a5 5 0 1 1 0-10.001 5 5 0 0 1 0 10Z"/></svg>') no-repeat 10px center;
+            background-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Nhóm nút lọc */
+        #status-filters {
+            display: flex;
+            gap: 4px;
+        }
+
+        #status-filters .btn {
+            min-width: 90px;
+            font-size: 0.82rem;
+            border-radius: 6px;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        /* Hiệu ứng hover nhẹ */
+        #status-filters .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Nút đang chọn */
+        #status-filters .btn.active {
+            color: #fff !important;
+            background-color: #007bff !important;
+            border-color: #007bff !important;
+            box-shadow: 0 1px 3px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Responsive — khi thu nhỏ */
+        @media (max-width: 768px) {
+            .search-filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+
+            #search-input {
+                max-width: 100%;
+            }
+
+            #status-filters {
+                justify-content: center;
+                width: 100%;
+            }
+
+            #status-filters .btn {
+                flex: 1;
+                min-width: 0;
+                font-size: 0.8rem;
+            }
+        }
+
+
+        /***************************************************
+         * 🔟  RESPONSIVE
+         ***************************************************/
+        @media (max-width: 992px) {
+            .spct-form {
+                flex-direction: column;
+            }
+
+            .col-right {
+                flex-direction: column;
+            }
+
+            .btn-group-vertical {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .btn-group-vertical .btn {
+                width: auto;
+                margin-right: 6px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .table {
+                min-width: 900px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+            .table td,
+            .table th {
+                font-size: 0.8rem;
+                padding: 4px;
+            }
+        }
+
+        /***************************************************
+ * 🎨 NÚT HÀNH ĐỘNG (SUCCESS / WARNING / DANGER)
+ *  - Giữ màu gốc Bootstrap
+ *  - Hover tối nhẹ, không đổi màu
+ *  - Gọn đẹp, icon trắng trung tâm
+ ***************************************************/
+        .btn-success,
+        .btn-warning,
+        .btn-danger {
+            width: 36px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 6px;
+            color: #fff !important;
+            font-size: 14px;
+            transition: filter 0.2s ease;
+            box-shadow: none !important;
+        }
+
+        /* Giữ màu gốc Bootstrap */
+        .btn-success { background-color: #28a745 !important; }
+        .btn-warning { background-color: #ffc107 !important; color: #212529 !important; }
+        .btn-danger  { background-color: #dc3545 !important; }
+
+        /* Hover – chỉ tối đi nhẹ */
+        .btn-success:hover,
+        .btn-warning:hover,
+        .btn-danger:hover {
+            filter: brightness(0.85);
+        }
+
+        /* Khi click – tối thêm một chút */
+        .btn-success:active,
+        .btn-warning:active,
+        .btn-danger:active {
+            filter: brightness(0.75);
+        }
+
+        /* Icon căn giữa */
+        .btn-success i,
+        .btn-warning i,
+        .btn-danger i {
+            font-size: 14px;
+        }
+
+        #upload-container.loading {
+            opacity: 0.6;
+            pointer-events: none;
+            position: relative;
+        }
+        #upload-container.loading::after {
+            content: "Đang xử lý...";
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.8);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #007bff;
+        }
+
+    </style>
+
+
+</head>
+
+<body>
+    <section layout:fragment="content" class="page-content-section container-fluid">
+        <div class="card shadow-sm border-0">
+            <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background: #001f3f">
+                <h5 class="mb-1 mt-1"><i class="fas fa-boxes"></i> Quản lý sản phẩm chi tiết</h5>
+            </div>
+
+            <div class="card-body">
+                <form id="spct-form" class="spct-form">
+                    <!-- Cột trái -->
+                    <div class="col-left">
+                        <!-- Hàng 1 -->
+                        <div class="form-row">
+                            <div class="col"><input type="text" class="form-control" id="maSPCT"
+                                    placeholder="Mã SPCT (auto)" readonly></div>
+                            <div class="col position-relative">
+                                <input type="text" class="form-control dropdown-input" id="sanPhamInput"
+                                    placeholder="Chọn sản phẩm" readonly>
+                                <div class="dropdown-list" id="sanPhamList"></div>
+                            </div>
+                        </div>
+
+                        <!-- Hàng 2 -->
+                        <div class="form-row">
+                            <div class="col position-relative">
+                                <input type="text" class="form-control dropdown-input" id="mauSacInput"
+                                    placeholder="Chọn màu sắc" readonly>
+                                <div class="dropdown-list" id="mauSacList"></div>
+                            </div>
+                            <div class="col position-relative">
+                                <input type="text" class="form-control dropdown-input" id="kichCoInput"
+                                    placeholder="Chọn kích cỡ" readonly>
+                                <div class="dropdown-list" id="kichCoList"></div>
+                            </div>
+                            <div class="col position-relative">
+                                <input type="text" class="form-control dropdown-input" id="trangThaiInput"
+                                    placeholder="Trạng thái" readonly>
+                                <div class="dropdown-list" id="trangThaiList">
+                                    <div class="dropdown-item" data-id="1">Đang kinh doanh</div>
+                                    <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hàng 3 -->
+                        <div class="form-row">
+                            <div class="col">
+                                <input type="number" class="form-control" id="donGia" placeholder="Đơn giá">
+                            </div>
+
+                            <div class="col">
+                                <input type="number" class="form-control" id="soLuongTon" placeholder="Số lượng tồn">
+                            </div>
+
+                            <div class="col">
+                                <input type="text" class="form-control" id="nguoiTao" placeholder="Người tạo" readonly>
+                            </div>
+
+                            <div class="col">
+                                <input type="text" class="form-control" id="nguoiCapNhat" placeholder="Người cập nhật"
+                                    readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải -->
+                    <div class="col-right">
+                        <div class="upload-container" id="upload-container">
+                            <input type="file" id="image-input" multiple accept="image/*">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Kéo hoặc chọn ảnh</span>
+                            </div>
+                            <div id="preview-container" class="preview-container"></div>
+                        </div>
+
+
+                        <div class="btn-group-vertical mt-2">
+                            <button type="button" class="btn btn-primary btn-sm mb-2" id="btn-add">
+                                <i class="fas fa-plus"></i> <span>Thêm</span>
+                            </button>
+                            <button type="button" class="btn btn-success btn-sm mb-2" id="btn-update">
+                                <i class="fas fa-save"></i> <span>Lưu</span>
+                            </button>
+                            <button type="reset" class="btn btn-warning btn-sm text-white" id="btn-reset">
+                                <i class="fas fa-undo"></i> <span>Mới</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+                <div class="table-container mt-3">
+                    <!-- 🔍 Ô tìm kiếm + Nút lọc trạng thái -->
+                    <div class="search-filter-bar">
+                        <input type="text" id="search-input"
+                               class="form-control form-control-sm"
+                               placeholder="Tìm kiếm sản phẩm chi tiết (Tên, Mã, Màu, Kích cỡ)">
+
+                        <div class="btn-group btn-group-sm" role="group" id="status-filters">
+                            <button type="button" class="btn btn-outline-secondary active" data-status="all">
+                                <i class="fas fa-list"></i> Tất cả
+                            </button>
+                            <button type="button" class="btn btn-success" data-status="1">
+                                <i class="fas fa-check-circle"></i> Đang KD
+                            </button>
+                            <button type="button" class="btn btn-warning" data-status="0">
+                                <i class="fas fa-ban"></i> Ngừng KD
+                            </button>
+                        </div>
+                    </div>
+
+
+
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="thead-light text-center">
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã SPCT</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Màu sắc</th>
+                                <th>Kích cỡ</th>
+                                <th>Đơn giá</th>
+                                <th>SLT</th>
+                                <th>Trạng thái</th>
+                                <th>Ảnh bìa</th>
+                                <th>Người tạo</th>
+                                <th>Ngày tạo</th>
+                                <th>Người CN</th>
+                                <th>Ngày CN</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="spctTable">
+                            <tr>
+                                <td colspan="14" class="text-center text-muted">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 📄 Thanh phân trang -->
+                    <div id="pagination" class="d-flex justify-content-center align-items-center mt-2"></div>
+                </div>
+
+
+            </div>
+        </div>
+    </section>
+
+    <div layout:fragment="scripts">
+        <script th:inline="javascript">
+            const PRODUCT_ID = /*[[${sanPhamId}]]*/ null;
+        </script>
+
+        <script>
+            $(function () {
+
+                /* =====================================================
+ * 1️⃣ HẰNG SỐ & API (CHUẨN HÓA)
+ * ===================================================== */
+
+                // 👤 Tên người thao tác mặc định
+                const ADMIN_NAME = 'Quản trị viên';
+
+                // 🌐 Tập hợp các endpoint API RESTful
+                const API = {
+                    // 🧩 Sản phẩm chi tiết
+                    SPCT_LIST: '/api/san-pham-chi-tiet/getAll',
+                    SPCT_BY_SP: spId => `/api/san-pham-chi-tiet/by-san-pham?sanPhamId=${spId}`,
+                    SPCT_ADD: '/api/san-pham-chi-tiet/add',
+                    SPCT_UPDATE: '/api/san-pham-chi-tiet/update',
+                    SPCT_DELETE: id => `/api/san-pham-chi-tiet/delete/${id}`,
+
+                    // 🏷️ Danh mục cơ bản
+                    SP_LIST: '/api/san-pham/getAll',
+                    MS_LIST: '/api/mau-sac/getAll',
+                    KC_LIST: '/api/kich-co/getAll',
+
+                    // 🖼️ Ảnh sản phẩm
+                    IMGS_BY_SPCT: id => `/api/san-pham-chi-tiet/anh/${id}`,
+                    IMGS_UPLOAD: id => `/api/san-pham-chi-tiet/anh/upload/${id}`,
+                    IMG_DELETE: imgId => `/api/san-pham-chi-tiet/anh/${imgId}`,
+                    IMG_SET_COVER: (spctId, imgId) =>
+                        `/api/san-pham-chi-tiet/anh/set-cover?spctId=${spctId}&imageId=${imgId}`
+                };
+
+
+
+                /* =====================================================
+ * 2️⃣ DOM & STATE (CHUẨN HÓA)
+ * ===================================================== */
+
+                // 🧩 Tham chiếu các phần tử DOM chính
+                const $table = $('#spctTable');          // Bảng dữ liệu sản phẩm chi tiết
+                const $upload = $('#upload-container');   // Khu vực upload ảnh
+                const $preview = $('#preview-container');  // Vùng hiển thị ảnh preview
+                const $fileInp = $('#image-input');        // Input file ảnh
+
+                // 🧠 Biến trạng thái
+                let selectedId = null;     // ID của SPCT đang chọn
+                let selectedFiles = [];       // Danh sách ảnh local người dùng vừa chọn
+                let selectedCover = null;     // Ảnh nào được chọn làm "Ảnh bìa"
+                let cachedSpctList = [];       // Cache danh sách SPCT từ API
+                let searchKeyword = '';         // Tìm kiếm
+                let currentStatus = 'all'; // all | 1 | 0
+                let currentPage = 1;
+                const pageSize = 7;
+                let PRODUCT_INDEX = new Map(); // Map: id sản phẩm → mã sản phẩm (dùng để sinh mã SPCT)
+
+
+
+
+                /* =====================================================
+ * 3️⃣ TIỆN ÍCH (CHUẨN HÓA)
+ * ===================================================== */
+
+                // 🕒 Lấy thời gian hiện tại ở định dạng ISO
+                const nowIso = () => new Date().toISOString();
+
+                // 💰 Định dạng tiền tệ Việt Nam
+                const formatVnd = n => {
+                    if (n == null || Number.isNaN(Number(n))) return '-';
+                    return Number(n).toLocaleString('vi-VN') + ' ₫';
+                };
+
+                // 👤 Gán người tạo & người cập nhật mặc định
+                function fillCreatorUpdaterDefaults() {
+                    const $nguoiTao = $('#nguoiTao');
+                    const $nguoiCapNhat = $('#nguoiCapNhat');
+
+                    if ($nguoiTao.length) $nguoiTao.val(ADMIN_NAME);
+                    if ($nguoiCapNhat.length) $nguoiCapNhat.val(ADMIN_NAME);
+                }
+
+                // 🧹 Dọn sạch khu vực upload ảnh
+                function clearUploadState() {
+                    selectedFiles = [];
+                    selectedCover = null;
+
+                    // Nếu vùng preview tồn tại, làm sạch nó
+                    if ($preview && $preview.length) $preview.empty();
+
+                    // Reset input file để có thể chọn lại cùng tên ảnh
+                    if ($fileInp && $fileInp.length) $fileInp.val('');
+
+                    // Bỏ trạng thái “có ảnh”
+                    if ($upload && $upload.length) $upload.removeClass('has-images');
+                }
+
+                // 🧽 Dọn sạch toàn bộ form thêm/sửa SPCT
+                function clearFormInputs() {
+                    // 1️⃣ Reset các input text / number
+                    $('#maSPCT, #donGia, #soLuongTon, #nguoiTao, #nguoiCapNhat').val('');
+
+                    // 2️⃣ Reset dropdown tùy chỉnh
+                    const dropdowns = ['#sanPhamInput', '#mauSacInput', '#kichCoInput', '#trangThaiInput'];
+                    dropdowns.forEach(sel => {
+                        const $el = $(sel);
+                        if ($el.length) {
+                            $el.val('').data('id', null);
+                            $el.trigger('input'); // buộc re-render UI nếu có binding
+                        }
+                    });
+
+                    // 3️⃣ Xóa ảnh preview nếu có
+                    clearUploadState();
+
+                    // 4️⃣ Reset biến trạng thái trong JS
+                    selectedId = null;
+                }
+
+                // 🖱️ FIX: Khi thả chuột, nút trở lại bình thường (tránh stuck “active”)
+                $(document).off('mouseup.btnReset').on('mouseup.btnReset', '.btn', function () {
+                    const $btn = $(this);
+                    $btn.removeClass('active').blur();
+                });
+
+
+                /* =====================================================
+ * 4️⃣ HIỆU ỨNG BÓNG MỜ KHI CUỘN ẢNH (CHUẨN HÓA)
+ * ===================================================== */
+                let shadowTimeout = null;
+                let lastScrollLeft = 0;
+
+                function updatePreviewShadow() {
+                    const el = $preview.get(0);
+                    if (!el) return;
+
+                    const maxScroll = el.scrollWidth - el.clientWidth;
+                    const scrollLeft = el.scrollLeft;
+
+                    // 🧹 Reset trạng thái cũ
+                    $upload.removeClass('shadow-left shadow-right');
+
+                    // Nếu không thể cuộn (ít ảnh) → bỏ bóng
+                    if (maxScroll <= 5) return;
+
+                    // 🟩 Thêm bóng bên trái / phải tùy vị trí cuộn
+                    if (scrollLeft > 5 && scrollLeft < maxScroll - 5) {
+                        $upload.addClass('shadow-left shadow-right');
+                    } else if (scrollLeft <= 5) {
+                        $upload.addClass('shadow-right');
+                    } else if (scrollLeft >= maxScroll - 5) {
+                        $upload.addClass('shadow-left');
+                    }
+
+                    // 🕓 Debounce xóa bóng sau khi dừng cuộn ~1 giây
+                    clearTimeout(shadowTimeout);
+                    shadowTimeout = setTimeout(() => {
+                        if (Math.abs(el.scrollLeft - lastScrollLeft) < 2) {
+                            $upload.removeClass('shadow-left shadow-right');
+                        }
+                    }, 1000);
+
+                    lastScrollLeft = scrollLeft;
+                }
+
+                // 🖱️ Gọi update mỗi khi người dùng cuộn hoặc tương tác
+                $preview
+                    .off('scroll wheel touchmove mouseup resize')
+                    .on('scroll', updatePreviewShadow)
+                    .on('wheel touchmove mouseup', () => setTimeout(updatePreviewShadow, 100));
+
+                // 🪄 Gọi lại khi window resize (phòng trường hợp chiều rộng thay đổi)
+                $(window).off('resize.previewShadow').on('resize.previewShadow', () => {
+                    setTimeout(updatePreviewShadow, 150);
+                });
+
+
+
+                /* =====================================================
+ * 5️⃣ RENDER PREVIEW ẢNH LOCAL (CHUẨN HÓA)
+ * ===================================================== */
+                function renderPreviewFromFiles(files) {
+                    if (!files || files.length === 0) return;
+
+                    // 🧩 Nếu chưa có nút “+” thì thêm vào đầu preview container
+                    if ($preview.find('.image-add-box').length === 0) {
+                        const $addBox = $('<div class="image-add-box"><i class="fas fa-plus"></i></div>');
+                        $addBox.off('click').on('click', () => $fileInp.trigger('click'));
+                        $preview.prepend($addBox);
+                    }
+
+                    const $addBox = $preview.find('.image-add-box');
+
+                    // 🖼️ Duyệt danh sách file mới để render preview
+                    files.forEach(file => {
+                        const reader = new FileReader();
+
+                        reader.onload = e => {
+                            // 🧱 Tạo phần tử preview
+                            const $box = $(`
+                <div class="image-box" data-local="true" title="${file.name}">
+                    <img src="${e.target.result}" alt="${file.name}">
+                    <div class="image-actions">
+                        <button type="button" class="btn btn-xs btn-warning btn-del-local" title="Xóa ảnh này">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <span class="badge badge-light border image-badge btn-mark-cover" title="Đặt làm ảnh bìa" style="cursor:pointer">
+                        Ảnh bìa
+                    </span>
+                </div>
+            `);
+
+                            // ❌ Xóa ảnh local
+                            $box.find('.btn-del-local').off('click').on('click', () => {
+                                selectedFiles = selectedFiles.filter(f => f !== file);
+                                $box.fadeOut(200, () => $box.remove());
+                                if ($preview.find('.image-box').length <= 1) {
+                                    $upload.removeClass('has-images');
+                                }
+                            });
+
+                            // 🌟 Chọn ảnh bìa (local)
+                            $box.find('.btn-mark-cover').off('click').on('click', () => {
+                                $preview.find('.image-box').removeClass('cover');
+                                $box.addClass('cover');
+                                selectedCover = file.name; // ✅ Ghi nhận tên file ảnh bìa
+                            });
+
+                            // ✅ Thêm ảnh sau nút "+"
+                            $addBox.after($box);
+                        };
+
+                        // 🚀 Đọc file thành base64
+                        reader.readAsDataURL(file);
+                    });
+
+                    // 🟩 Cập nhật trạng thái vùng upload
+                    $upload.addClass('has-images');
+                    updatePreviewShadow();
+                }
+
+
+                /* =====================================================
+                * 6️⃣ SỰ KIỆN UPLOAD ẢNH LOCAL (CHUẨN HÓA - FIX VÒNG LẶP, TRÙNG FILE)
+                * ===================================================== */
+
+                // 🟩 Khi click vào vùng upload (chỉ cho phép khi chưa có ảnh)
+                $upload.off('click').on('click', function (e) {
+                    // Nếu đã có ảnh trong vùng => KHÔNG mở hộp chọn file
+                    if ($upload.hasClass('has-images')) return;
+
+                    // Nếu người dùng click trực tiếp vào input file => bỏ qua (tránh vòng lặp)
+                    if ($(e.target).is('#image-input')) return;
+
+                    // Mở hộp chọn file an toàn
+                    $fileInp.trigger('click');
+                });
+
+                // 🟦 Khi người dùng chọn file
+                $fileInp.off('change').on('change', function () {
+                    const newFiles = Array.from(this.files || []);
+                    if (newFiles.length === 0) return;
+
+                    // 🧩 Gộp file mới + file cũ (nếu có) và loại bỏ trùng theo tên hoặc size
+                    const allFiles = [...selectedFiles, ...newFiles];
+                    selectedFiles = allFiles.filter(
+                        (f, index, arr) =>
+                            index === arr.findIndex(x => x.name === f.name && x.size === f.size)
+                    );
+
+                    // 🧹 Reset input để lần sau chọn cùng file vẫn trigger được "change" event
+                    this.value = '';
+
+                    // 🖼️ Render lại preview
+                    renderPreviewFromFiles(selectedFiles);
+                });
+
+
+                /* =====================================================
+                * 7️⃣ DROPDOWN CHỌN DỮ LIỆU
+                * ===================================================== */
+
+                // 🟩 Mở/đóng danh sách dropdown khi click vào input
+                $(document).on('click', '.dropdown-input', function (e) {
+                    e.stopPropagation(); // tránh lan ra document
+                    const listId = '#' + $(this).attr('id').replace('Input', 'List');
+
+                    // Ẩn tất cả danh sách khác
+                    $('.dropdown-list').not(listId).removeClass('show');
+
+                    // Toggle danh sách tương ứng
+                    $(listId).toggleClass('show');
+                });
+
+                // 🟨 Khi người dùng chọn một item trong dropdown
+                $(document).on('click', '.dropdown-item', function (e) {
+                    e.stopPropagation();
+
+                    const id = $(this).data('id');
+                    const text = $(this).text().trim();
+                    const listId = $(this).parent().attr('id');
+                    const inputId = '#' + listId.replace('List', 'Input');
+
+                    // Gán giá trị và id vào input
+                    $(inputId).val(text).data('id', id);
+
+                    // Ẩn dropdown sau khi chọn
+                    $(this).parent().removeClass('show');
+                });
+
+                // 🟥 Ẩn dropdown khi click ra ngoài
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('.dropdown-input, .dropdown-list').length) {
+                        $('.dropdown-list').removeClass('show');
+                    }
+                });
+
+                /* =====================================================
+                 * 🔹 Khi người dùng chọn sản phẩm → tự động sinh mã SPCT mới
+                 * ===================================================== */
+                $(document).on('click', '#sanPhamList .dropdown-item', async function (e) {
+                    e.stopPropagation();
+
+                    const sanPhamId = $(this).data('id');
+                    const tenSP = $(this).data('name') || $(this).text().trim();
+
+                    // ✅ Hiển thị tên sản phẩm vào ô chọn
+                    $('#sanPhamInput').val(tenSP).data('id', sanPhamId);
+
+                    // ✅ Sinh mã SPCT mới dựa vào mã SP thật (data-code)
+                    await generateMaSPCT(sanPhamId);
+                });
+
+
+
+
+
+                /* =====================================================
+ * 8️⃣ LOAD DỮ LIỆU DROPDOWN TỪ API (CHUẨN)
+ * ===================================================== */
+                async function loadDropdownData() {
+                    const [sp, ms, kc] = await Promise.all([
+                        axios.get(API.SP_LIST),
+                        axios.get(API.MS_LIST),
+                        axios.get(API.KC_LIST)
+                    ]);
+
+                    // 🧩 Làm trống danh sách cũ
+                    $('#sanPhamList').empty();
+                    $('#mauSacList').empty();
+                    $('#kichCoList').empty();
+
+                    // 🧩 Làm mới PRODUCT_INDEX (map id -> mã sản phẩm)
+                    PRODUCT_INDEX.clear();
+
+                    // 🔹 Duyệt danh sách sản phẩm
+                    sp.data.forEach(p => {
+                        PRODUCT_INDEX.set(p.id, p.maSanPham || p.maSP || 'SP');
+                        $('#sanPhamList').append(`
+            <div class="dropdown-item"
+                 data-id="${p.id}"
+                 data-code="${p.maSanPham || p.maSP || ''}"
+                 data-name="${p.tenSanPham || ''}">
+                 ${p.tenSanPham}
+            </div>
+        `);
+                    });
+
+                    // 🔹 Duyệt màu sắc
+                    ms.data.forEach(m => {
+                        $('#mauSacList').append(`
+            <div class="dropdown-item" data-id="${m.id}">
+                ${m.tenMauSac}
+            </div>
+        `);
+                    });
+
+                    // 🔹 Duyệt kích cỡ
+                    kc.data.forEach(k => {
+                        $('#kichCoList').append(`
+            <div class="dropdown-item" data-id="${k.id}">
+                ${k.tenKichCo}
+            </div>
+        `);
+                    });
+                }
+
+
+
+
+                /* =====================================================
+ * 9️⃣ BẢNG DỮ LIỆU
+ * ===================================================== */
+                function showSkeleton(tableId, rowCount = 6, colCount = 14) {
+                    const $t = $(tableId).empty();
+                    for (let i = 0; i < rowCount; i++) {
+                        let row = '<tr class="skeleton-row">';
+                        for (let j = 0; j < colCount; j++) {
+                            row += `<td><div class="shimmer skeleton-cell"></div></td>`;
+                        }
+                        row += '</tr>';
+                        $t.append(row);
+                    }
+                }
+
+                async function loadSPCTFiltered(spId = null) {
+                    try {
+                        // 🟦 Hiển thị hiệu ứng shimmer trong khi load
+                        showSkeleton('#spctTable', 8, 14);
+
+                        // 🟨 Chọn URL theo điều kiện (toàn bộ hoặc theo sản phẩm)
+                        const url = spId ? API.SPCT_BY_SP(spId) : API.SPCT_LIST;
+                        const res = await axios.get(url);
+                        cachedSpctList = res.data || [];
+
+                        // 🧹 Xóa khung cũ và render dữ liệu mới
+                        $table.empty();
+
+                        // 🟪 Trường hợp rỗng
+                        if (cachedSpctList.length === 0) {
+                            $table.append(`
+                    <tr>
+                    <td colspan="14" class="text-center text-muted py-3">
+                        Chưa có dữ liệu
+                        </td>
+                        </tr>
+                    `);
+                            return;
+                        }
+
+                        // 🟩 Render từng dòng dữ liệu
+                        cachedSpctList.forEach((spct, idx) => {
+                            const {
+                                id,
+                                maSPCT,
+                                tenSanPham,
+                                tenMauSac,
+                                tenKichCo,
+                                donGia,
+                                soLuongTon,
+                                trangThai,
+                                anhBiaUrl,
+                                nguoiTao,
+                                ngayTao,
+                                nguoiCapNhat,
+                                ngayCapNhat
+                            } = spct;
+
+                            $table.append(`
+                    <tr class="text-center spct-row" data-id="${id}">
+                    <td>${idx + 1}</td>
+                    <td>${maSPCT || '-'}</td>
+                    <td>${tenSanPham || '-'}</td>
+                    <td>${tenMauSac || '-'}</td>
+                    <td>${tenKichCo || '-'}</td>
+                    <td>${formatVnd(donGia)}</td>
+                    <td>${soLuongTon ?? '-'}</td>
+                    <td>${trangThai === 1 ? 'Đang KD' : 'Ngừng'}</td>
+                    <td>
+                        <img src="${anhBiaUrl || '/img/no-image.png'}"
+                             style="width:36px;height:36px;border-radius:5px;object-fit:cover;">
+                    </td>
+                    <td>${nguoiTao || '-'}</td>
+                    <td>${ngayTao ? new Date(ngayTao).toLocaleString('vi-VN') : '-'}</td>
+                    <td>${nguoiCapNhat || '-'}</td>
+                    <td>${ngayCapNhat ? new Date(ngayCapNhat).toLocaleString('vi-VN') : '-'}</td>
+                    <td>
+                        <button class="btn btn-sm ${spct.trangThai === 1 ? 'btn-warning' : 'btn-success'} btn-toggle-status"
+            title="${spct.trangThai === 1 ? 'Ngừng kinh doanh' : 'Kinh doanh lại'}"
+            data-id="${spct.id}"
+            data-status="${spct.trangThai}">
+        <i class="fas ${spct.trangThai === 1 ? 'fa-ban' : 'fa-redo'}"></i>
+    </button>
+    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+                    </td>
+                    </tr>
+                    `);
+                        });
+                    } catch (err) {
+                        console.error('❌ Lỗi khi load danh sách SPCT:', err);
+                        $table.empty().append(`
+                    <tr>
+                    <td colspan="14" class="text-center text-danger py-3">
+                    Lỗi tải dữ liệu. Vui lòng thử lại!
+                    </td>
+                    </tr>
+                    `);
+                    }
+                    filterAndRenderTable();
+                }
+
+                /* =====================================================
+ *  BỘ LỌC + RENDER BẢNG SẢN PHẨM CHI TIẾT (SPCT)
+ * ===================================================== */
+                function filterAndRenderTable() {
+                    let filtered = cachedSpctList;
+
+                    // 1️⃣ Lọc theo trạng thái
+                    if (currentStatus !== 'all') {
+                        filtered = filtered.filter(spct => String(spct.trangThai) === String(currentStatus));
+                    }
+
+                    // 2️⃣ Tìm kiếm theo từ khóa
+                    if (searchKeyword.trim() !== '') {
+                        const kw = searchKeyword.toLowerCase();
+                        filtered = filtered.filter(spct =>
+                            (spct.maSPCT && spct.maSPCT.toLowerCase().includes(kw)) ||
+                            (spct.tenSanPham && spct.tenSanPham.toLowerCase().includes(kw)) ||
+                            (spct.tenMauSac && spct.tenMauSac.toLowerCase().includes(kw)) ||
+                            (spct.tenKichCo && spct.tenKichCo.toLowerCase().includes(kw))
+                        );
+                    }
+                    // 3️⃣ Phân trang
+                    const totalPages = Math.ceil(filtered.length / pageSize);
+                    if (currentPage > totalPages) currentPage = 1;
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    const pageData = filtered.slice(start, end);
+
+                    // 3️⃣ Render bảng
+                    $table.empty();
+
+                    if (pageData.length === 0) {
+                        $table.append(`<tr><td colspan="14" class="text-center text-muted">Không tìm thấy dữ liệu phù hợp</td></tr>`);
+                        return;
+                    }
+
+
+                    pageData.forEach((spct, idx) => {
+                        const ngayTaoText = spct.ngayTao ? new Date(spct.ngayTao).toLocaleString('vi-VN') : '-';
+                        const ngayCapNhatText = spct.ngayCapNhat ? new Date(spct.ngayCapNhat).toLocaleString('vi-VN') : '-';
+
+                        $table.append(`
+            <tr class="text-center spct-row" data-id="${spct.id}">
+                <td>${idx + 1}</td>
+                <td>${spct.maSPCT || '-'}</td>
+                <td class="truncate ten-san-pham" title="${spct.tenSanPham || '-'}">
+                    ${spct.tenSanPham || '-'}
+                </td>
+                <td>${spct.tenMauSac || '-'}</td>
+                <td>${spct.tenKichCo || '-'}</td>
+                <td>${formatVnd(spct.donGia)}</td>
+                <td>${spct.soLuongTon ?? '-'}</td>
+                <td>${spct.trangThai === 1 ? 'Đang KD' : 'Ngừng'}</td>
+                <td>
+                    <img src="${spct.anhBiaUrl || '/img/no-image.png'}"
+                         alt="Ảnh bìa"
+                         style="width:36px;height:36px;border-radius:5px;">
+                </td>
+                <td class="truncate" title="${spct.nguoiTao || '-'}">${spct.nguoiTao || '-'}</td>
+                <td class="truncate ngay-tao" title="${ngayTaoText}">${ngayTaoText}</td>
+                <td class="truncate" title="${spct.nguoiCapNhat || '-'}">${spct.nguoiCapNhat || '-'}</td>
+                <td class="truncate ngay-cap-nhat" title="${ngayCapNhatText}">${ngayCapNhatText}</td>
+                <td>
+                    <button class="btn btn-sm ${spct.trangThai === 1 ? 'btn-warning' : 'btn-success'} btn-toggle-status"
+            title="${spct.trangThai === 1 ? 'Ngừng kinh doanh' : 'Kinh doanh lại'}"
+            data-id="${spct.id}"
+            data-status="${spct.trangThai}">
+        <i class="fas ${spct.trangThai === 1 ? 'fa-ban' : 'fa-redo'}"></i>
+    </button>
+    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+                </td>
+            </tr>
+        `);
+                    });
+                    // 5️⃣ Render thanh phân trang
+                    renderPagination(totalPages);
+                }
+
+                /* =====================================================
+ *  HÀM TẠO THANH PHÂN TRANG (1, 2, 3, ...)
+ * ===================================================== */
+                function renderPagination(totalPages) {
+                    const $pg = $('#pagination');
+                    $pg.empty();
+
+                    // if (totalPages <= 1) return; // ẩn nếu chỉ 1 trang
+
+                    let html = `<nav><ul class="pagination pagination-sm mb-0">`;
+
+                    // Nút trước
+                    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${currentPage - 1}">&laquo;</a>
+            </li>`;
+
+                    // Các số trang
+                    for (let i = 1; i <= totalPages; i++) {
+                        html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+                    }
+
+                    // Nút sau
+                    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${currentPage + 1}">&raquo;</a>
+            </li>`;
+
+                    html += `</ul></nav>`;
+                    $pg.html(html);
+                }
+
+                /* =====================================================
+                 *  SỰ KIỆN CLICK PHÂN TRANG
+                 * ===================================================== */
+                $(document).on('click', '#pagination .page-link', function (e) {
+                    e.preventDefault();
+                    const page = Number($(this).data('page'));
+                    if (!page || page === currentPage) return;
+                    currentPage = page;
+                    filterAndRenderTable();
+                });
+
+
+
+
+                /* =====================================================
+ * 🔟 CRUD HANDLERS (THÊM / LƯU / XÓA / XEM)
+ * ===================================================== */
+
+                // 🟩 THÊM MỚI SPCT (có kiểm tra trùng và cộng dồn SLT)
+                $('#btn-add').on('click', async function () {
+                    try {
+                        const sanPhamId = $('#sanPhamInput').data('id');
+                        const mauSacId = $('#mauSacInput').data('id');
+                        const kichCoId = $('#kichCoInput').data('id');
+                        const trangThai = $('#trangThaiInput').data('id') ?? 1;
+
+                        if (!sanPhamId || !mauSacId || !kichCoId) {
+                            alert('⚠️ Vui lòng chọn đầy đủ Sản phẩm, Màu sắc, Kích cỡ!');
+                            return;
+                        }
+
+                        const dto = {
+                            maSPCT: $('#maSPCT').val(),
+                            donGia: Number($('#donGia').val() || 0),
+                            soLuongTon: Number($('#soLuongTon').val() || 0),
+                            trangThai,
+                            sanPhamId, mauSacId, kichCoId,
+                            nguoiTao: ADMIN_NAME,
+                            nguoiCapNhat: ADMIN_NAME,
+                            ngayTao: nowIso(),
+                            ngayCapNhat: nowIso()
+                        };
+
+                        // 🔍 1️⃣ Kiểm tra xem đã tồn tại SPCT có cùng Sản phẩm - Màu sắc - Kích cỡ chưa
+                        const resAll = await axios.get(API.SPCT_LIST);
+                        const existing = (resAll.data || []).find(spct =>
+                            spct.sanPhamId === sanPhamId &&
+                            spct.mauSacId === mauSacId &&
+                            spct.kichCoId === kichCoId
+                        );
+
+                        // 🔹 Nếu đã tồn tại
+                        if (existing) {
+                            const confirmAdd = confirm(`⚠️ Sản phẩm chi tiết này đã tồn tại!\nBạn có muốn CỘNG DỒN số lượng tồn không?\n\n• Hiện tại: ${existing.soLuongTon}\n• Nhập thêm: ${dto.soLuongTon}`);
+                            if (confirmAdd) {
+                                // 🧮 Cộng dồn số lượng tồn
+                                const newQty = Number(existing.soLuongTon) + Number(dto.soLuongTon);
+                                await axios.put(API.SPCT_UPDATE, {
+                                    id: existing.id,
+                                    sanPhamId: existing.sanPhamId,
+                                    mauSacId: existing.mauSacId,
+                                    kichCoId: existing.kichCoId,
+                                    donGia: dto.donGia || existing.donGia,
+                                    soLuongTon: newQty,
+                                    trangThai: existing.trangThai,
+                                    nguoiCapNhat: ADMIN_NAME,
+                                    ngayCapNhat: nowIso()
+                                });
+                                alert(`✅ Đã cộng dồn số lượng tồn thành công!\nSố lượng mới: ${newQty}`);
+                                await loadSPCTFiltered();
+                            } else {
+                                alert('⚠️ Sản phẩm chi tiết này đã tồn tại, dữ liệu được giữ nguyên!');
+                            }
+                            return;
+                        }
+
+                        // 🔹 Nếu chưa tồn tại → thêm mới bình thường
+                        const res = await axios.post(API.SPCT_ADD, dto);
+                        const savedId = res?.data?.id;
+                        if (savedId) {
+                            await uploadImages(savedId);
+                        }
+
+                        alert('✅ Thêm sản phẩm chi tiết thành công!');
+                        clearUploadState();
+                        clearFormInputs();
+                        fillCreatorUpdaterDefaults();
+                        await loadSPCTFiltered();
+
+                    } catch (err) {
+                        console.error('❌ Lỗi khi thêm SPCT:', err);
+                        alert('❌ Không thể thêm sản phẩm chi tiết. Vui lòng kiểm tra lại dữ liệu!');
+                    }
+                });
+
+
+
+                // 🟦 CẬP NHẬT SPCT
+                $('#btn-update').on('click', async function () {
+                    try {
+                        if (!selectedId) return alert('⚠️ Hãy chọn một dòng để cập nhật!');
+
+                        const dto = {
+                            id: selectedId,
+                            sanPhamId: $('#sanPhamInput').data('id'),
+                            mauSacId: $('#mauSacInput').data('id'),
+                            kichCoId: $('#kichCoInput').data('id'),
+                            donGia: Number($('#donGia').val() || 0),
+                            soLuongTon: Number($('#soLuongTon').val() || 0),
+                            trangThai: $('#trangThaiInput').data('id') ?? 1,
+                            nguoiCapNhat: ADMIN_NAME,
+                            ngayCapNhat: nowIso()
+                        };
+
+                        await axios.put(API.SPCT_UPDATE, dto);
+                        await uploadImages(selectedId);
+
+                        alert('✅ Cập nhật sản phẩm chi tiết thành công!');
+                        await loadSPCTFiltered();
+
+                    } catch (err) {
+                        console.error('❌ Lỗi khi cập nhật SPCT:', err);
+                        alert('❌ Cập nhật thất bại. Vui lòng thử lại!');
+                    }
+                });
+                // 🔁 CHUYỂN ĐỔI TRẠNG THÁI SPCT
+                $(document).on('click', '.btn-toggle-status', async function () {
+                    const id = $(this).data('id');
+                    const currentStatus = Number($(this).data('status')); // 1 hoặc 0
+                    const newStatus = currentStatus === 1 ? 0 : 1;
+
+                    const confirmMsg = currentStatus === 1
+                        ? '⚠️ Bạn có chắc muốn NGỪNG kinh doanh sản phẩm này không?'
+                        : '✅ Bạn có muốn KINH DOANH LẠI sản phẩm này không?';
+
+                    if (!confirm(confirmMsg)) return;
+
+                    try {
+                        // 🔹 Lấy SPCT hiện tại từ cache
+                        const spct = cachedSpctList.find(x => String(x.id) === String(id));
+                        if (!spct) return alert('❌ Không tìm thấy dữ liệu sản phẩm chi tiết!');
+
+                        // 🔹 Gửi PUT đầy đủ field
+                        await axios.put(API.SPCT_UPDATE, {
+                            id: spct.id,
+                            sanPhamId: spct.sanPhamId,
+                            mauSacId: spct.mauSacId,
+                            kichCoId: spct.kichCoId,
+                            donGia: spct.donGia,
+                            soLuongTon: spct.soLuongTon,
+                            trangThai: newStatus,
+                            nguoiCapNhat: ADMIN_NAME,
+                            ngayCapNhat: nowIso()
+                        });
+
+                        alert('✅ Cập nhật trạng thái thành công!');
+                        await loadSPCTFiltered();
+
+                    } catch (err) {
+                        console.error('❌ Lỗi khi cập nhật trạng thái:', err);
+                        alert('❌ Không thể cập nhật trạng thái. Vui lòng thử lại!');
+                    }
+                });
+
+
+
+                // 🟥 XÓA SPCT
+                $(document).on('click', '.btn-delete', async function () {
+                    const id = $(this).closest('tr').data('id');
+                    if (!id) return;
+                    if (!confirm('⚠️ Bạn có chắc muốn xóa sản phẩm chi tiết này không?')) return;
+
+                    try {
+                        await axios.delete(API.SPCT_DELETE(id));
+                        if (selectedId === id) clearUploadState();
+                        alert('🗑️ Xóa thành công!');
+                        await loadSPCTFiltered();
+                    } catch (err) {
+                        console.error('❌ Lỗi khi xóa SPCT:', err);
+                        alert('❌ Không thể xóa sản phẩm chi tiết này (có thể đang được tham chiếu).');
+                    }
+                });
+
+
+                // 🟨 XEM CHI TIẾT / CHỌN DÒNG
+                $(document).on('click', '.btn-detail, .spct-row', async function () {
+                    const $row = $(this).closest('tr');
+                    const id = $row.data('id');
+                    const spct = cachedSpctList.find(x => String(x.id) === String(id));
+                    if (!spct) return;
+
+                    selectedId = id;
+                    $('.spct-row').removeClass('selected');
+                    $row.addClass('selected');
+
+                    $('#maSPCT').val(spct.maSPCT || '');
+                    $('#sanPhamInput').val(spct.tenSanPham).data('id', spct.sanPhamId);
+                    $('#mauSacInput').val(spct.tenMauSac).data('id', spct.mauSacId);
+                    $('#kichCoInput').val(spct.tenKichCo).data('id', spct.kichCoId);
+                    $('#trangThaiInput').val(spct.trangThai === 1 ? 'Đang kinh doanh' : 'Ngừng kinh doanh')
+                        .data('id', spct.trangThai);
+                    $('#donGia').val(spct.donGia || '');
+                    $('#soLuongTon').val(spct.soLuongTon || '');
+                    $('#nguoiTao').val(spct.nguoiTao || ADMIN_NAME);
+                    $('#nguoiCapNhat').val(ADMIN_NAME);
+
+                    // 🖼️ Load toàn bộ ảnh liên quan
+                    await loadExistingImagesFor(id);
+                });
+
+
+                // 🧹 NÚT LÀM MỚI FORM
+                $('#btn-reset').on('click', function (e) {
+                    e.preventDefault();
+                    clearFormInputs();
+                    clearUploadState();
+                    fillCreatorUpdaterDefaults();
+                    $('.spct-row').removeClass('selected');
+                });
+
+
+                /* =====================================================
+ * 11️⃣ UPLOAD ẢNH LÊN SERVER (CHUẨN HÓA)
+ * ===================================================== */
+                /* =====================================================
+ * ✅ FIXED FINAL v4 — KHẮC PHỤC NHẤP NHÁY ẢNH BÌA
+ * ===================================================== */
+                async function uploadImages(spctId) {
+                    try {
+                        if (!spctId) return console.warn('⚠️ uploadImages() bị gọi khi chưa có spctId.');
+                        if (!selectedFiles || selectedFiles.length === 0) return console.info('📁 Không có ảnh mới để upload.');
+
+                        const formData = new FormData();
+                        selectedFiles.forEach(f => formData.append('files', f));
+
+                        // Hiển thị trạng thái chờ (UX)
+                        $upload.addClass('loading');
+
+                        const res = await axios.post(API.IMGS_UPLOAD(spctId), formData, {
+                            headers: { 'Content-Type': 'multipart/form-data' },
+                            onUploadProgress: (evt) => {
+                                const percent = Math.round((evt.loaded * 100) / evt.total);
+                                console.log(`Uploading... ${percent}%`);
+                            }
+                        });
+
+                        if (res.status === 200) console.log('✅ Upload ảnh thành công.');
+
+                        // 🧹 Dọn state local
+                        $fileInp.val('');
+                        const lastCover = selectedCover;
+                        selectedFiles = [];
+                        selectedCover = null;
+
+                        // 🔹 Nếu có chọn ảnh bìa local → đặt cover ngay, KHÔNG render lại trước khi set
+                        if (lastCover) {
+                            try {
+                                const res2 = await axios.get(API.IMGS_BY_SPCT(spctId));
+                                const uploaded = Array.isArray(res2.data) ? res2.data : [];
+                                const matched = uploaded.find(i =>
+                                    i.tenTapTin && lastCover && i.tenTapTin.includes(lastCover)
+                                );
+
+                                if (matched) {
+                                    // 🟢 Gọi API set-cover và CHỜ hoàn tất trước khi render lại
+                                    await axios.post(API.IMG_SET_COVER(spctId, matched.id));
+                                    console.log('✅ Đã đặt ảnh bìa mới:', matched.tenTapTin);
+                                }
+                            } catch (err) {
+                                console.warn('⚠️ Không thể đặt ảnh bìa tự động sau upload:', err);
+                            }
+                        }
+
+                        // 🟩 Sau khi chắc chắn cover đã cập nhật → render lại preview 1 lần duy nhất
+                        await loadExistingImagesFor(spctId);
+
+                    } catch (err) {
+                        console.error('❌ Lỗi upload ảnh:', err);
+                        alert('❌ Không thể tải ảnh lên máy chủ. Vui lòng thử lại!');
+                    } finally {
+                        $upload.removeClass('loading');
+                    }
+                }
+
+
+
+                /* =====================================================
+ * 12️⃣ LOAD ẢNH CŨ TỪ SERVER (CHUẨN HÓA)
+ * ===================================================== */
+                async function loadExistingImagesFor(spctId) {
+                    if (!spctId) {
+                        console.warn('⚠️ loadExistingImagesFor() được gọi mà không có spctId.');
+                        return;
+                    }
+
+                    try {
+                        // 🟦 Gọi API lấy danh sách ảnh
+                        const res = await axios.get(API.IMGS_BY_SPCT(spctId));
+                        const images = Array.isArray(res.data) ? res.data : [];
+
+                        // 🧹 Reset biến & giao diện preview
+                        selectedCover = null;
+                        $preview.empty();
+
+                        // 🟩 Đảm bảo luôn có nút thêm ảnh
+                        const $addBox = $('<div class="image-add-box"><i class="fas fa-plus"></i></div>');
+                        $addBox.off('click').on('click', () => $fileInp.trigger('click'));
+                        $preview.append($addBox);
+
+                        // 🟨 Nếu không có ảnh => chỉ hiện nút +
+                        if (images.length === 0) {
+                            $upload.removeClass('has-images');
+                            updatePreviewShadow();
+                            return;
+                        }
+
+                        // 🟪 Có ảnh => bật trạng thái có ảnh
+                        $upload.addClass('has-images');
+
+                        // ❗ Trước khi render mới → đảm bảo không còn .cover cũ
+                        $preview.find('.image-box').removeClass('cover');
+
+                        // 🖼️ Render danh sách ảnh
+                        images.forEach(img => {
+                            // const isCover = img.isCover === true || img.isCover === 1;
+                            const isCover = img.laAnhBia === true || img.laAnhBia === 1;
+                            const $box = $(`
+                <div class="image-box ${isCover ? 'cover' : ''}"
+                     data-id="${img.id}"
+                     data-server="true">
+                    <img src="${img.duongDan || '/img/no-image.png'}"
+                         alt="Ảnh sản phẩm"
+                         onerror="this.src='/img/no-image.png';">
+                    <div class="image-actions">
+                        <button type="button"
+                                class="btn btn-xs btn-warning btn-del-server"
+                                title="Xóa ảnh">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <span class="badge badge-light border image-badge btn-mark-cover"
+                          style="cursor:pointer"
+                          title="Đặt làm ảnh bìa">
+                        Ảnh bìa
+                    </span>
+                </div>
+            `);
+
+                            // 🗑️ Xóa ảnh trên server
+                            $box.find('.btn-del-server').off('click').on('click', async () => {
+                                if (!confirm('⚠️ Bạn có chắc muốn xóa ảnh này?')) return;
+                                try {
+                                    await axios.delete(API.IMG_DELETE(img.id));
+                                    $box.fadeOut(200, () => $box.remove());
+                                    if ($preview.find('.image-box').length <= 1) {
+                                        $upload.removeClass('has-images');
+                                    }
+                                } catch (err) {
+                                    console.error('❌ Lỗi xóa ảnh:', err);
+                                    alert('❌ Không thể xóa ảnh. Vui lòng thử lại!');
+                                }
+                            });
+
+                            // 🌟 Đặt ảnh bìa
+                            $box.find('.btn-mark-cover').off('click').on('click', async () => {
+                                try {
+                                    await axios.post(API.IMG_SET_COVER(spctId, img.id));
+                                    // 🧹 Reset toàn bộ cover trước khi set mới
+                                    $preview.find('.image-box').removeClass('cover');
+                                    $box.addClass('cover');
+                                } catch (err) {
+                                    console.error('❌ Lỗi đặt ảnh bìa:', err);
+                                    alert('❌ Không thể đặt ảnh bìa. Vui lòng thử lại!');
+                                }
+                            });
+
+                            // ✅ Chèn sau nút "+"
+                            $addBox.after($box);
+                        });
+
+                        // 🪄 Cập nhật hiệu ứng bóng mờ cuộn ngang
+                        updatePreviewShadow();
+
+                    } catch (err) {
+                        console.error('❌ Lỗi load ảnh sản phẩm chi tiết:', err);
+                        alert('❌ Không thể tải ảnh sản phẩm. Vui lòng kiểm tra kết nối hoặc thử lại sau!');
+                    }
+                }
+
+                /* =====================================================
+ * 🔢 TỰ ĐỘNG SINH MÃ SPCT DỰA TRÊN SẢN PHẨM ĐƯỢC CHỌN
+ * ===================================================== */
+                async function generateMaSPCT(sanPhamId) {
+                    if (!sanPhamId) {
+                        console.warn('⚠️ generateMaSPCT() được gọi mà chưa có sanPhamId.');
+                        return;
+                    }
+
+                    try {
+                        // 1️⃣ Lấy danh sách SPCT của sản phẩm để tìm số lớn nhất hiện có
+                        const res = await axios.get(API.SPCT_BY_SP(sanPhamId));
+                        const list = Array.isArray(res.data) ? res.data : [];
+
+                        // 2️⃣ Lấy mã SP thật từ dropdown (data-code)
+                        const $item = $(`#sanPhamList .dropdown-item[data-id="${sanPhamId}"]`);
+                        let maSP = ($item.data('code') || '').toString().trim();
+
+                        // 🔹 Nếu không có mã SP, fallback an toàn
+                        if (!maSP) {
+                            console.warn('⚠️ Không tìm thấy mã sản phẩm trong dropdown. Dùng mã mặc định "SP".');
+                            maSP = 'SP';
+                        }
+
+                        // 3️⃣ Tìm số thứ tự lớn nhất đang có dạng SPxxx_YY
+                        let maxNumber = 0;
+                        list.forEach(item => {
+                            const ma = item.maSPCT;
+                            if (ma && ma.startsWith(maSP + '_')) {
+                                const parts = ma.split('_');
+                                if (parts.length === 2) {
+                                    const num = parseInt(parts[1], 10);
+                                    if (!isNaN(num) && num > maxNumber) maxNumber = num;
+                                }
+                            }
+                        });
+
+                        // 4️⃣ Sinh mã mới (vd: SP001_02)
+                        const newNumber = String(maxNumber + 1).padStart(2, '0');
+                        const newCode = `${maSP}_${newNumber}`;
+
+                        // 5️⃣ Gán mã mới vào input
+                        $('#maSPCT').val(newCode);
+
+                        console.log(`✅ Mã SPCT mới: ${newCode}`);
+
+                    } catch (err) {
+                        console.error('❌ Lỗi tạo mã SPCT:', err);
+                        alert('❌ Không thể tự động sinh mã SPCT. Vui lòng thử lại!');
+                    }
+                }
+
+                /* =====================================================
+ * 13️⃣ KHỞI TẠO TRANG (INIT)
+ * ===================================================== */
+                (async function init() {
+                    try {
+                        console.log('🚀 Khởi tạo trang Quản lý Sản phẩm Chi tiết...');
+
+                        // 1️⃣ Gán mặc định người tạo / người cập nhật
+                        fillCreatorUpdaterDefaults();
+
+                        // 2️⃣ Hiển thị skeleton loading bảng trước khi dữ liệu được tải
+                        showSkeleton('#spctTable', 8, 14);
+
+                        // 3️⃣ Tải dữ liệu dropdown (Sản phẩm / Màu sắc / Kích cỡ)
+                        await loadDropdownData();
+
+                        // 4️⃣ Tải danh sách sản phẩm chi tiết (tất cả)
+                        await loadSPCTFiltered(null);
+
+                        // 5️⃣ Reset vùng upload ảnh (tránh bị gán trạng thái cũ)
+                        clearUploadState();
+                        $upload.removeClass('has-images');
+
+                        console.log('✅ Trang Quản lý SPCT đã khởi tạo xong.');
+
+                    } catch (err) {
+                        console.error('❌ Lỗi khi khởi tạo trang:', err);
+                        alert('❌ Không thể tải dữ liệu khởi tạo. Vui lòng thử lại hoặc kiểm tra kết nối!');
+                    }
+                })();
+
+                // 🔍 Lắng nghe ô tìm kiếm
+                $('#search-input').on('input', function () {
+                    searchKeyword = $(this).val();
+                    filterAndRenderTable();
+                });
+
+                // 🎯 Lọc theo trạng thái
+                $('#status-filters button').on('click', function () {
+                    $('#status-filters button').removeClass('active');
+                    $(this).addClass('active');
+                    currentStatus = $(this).data('status');
+                    filterAndRenderTable();
+                });
+
+
+
+
+            });
+        </script>
+    </div>
+
+
+</body>
+
+</html>

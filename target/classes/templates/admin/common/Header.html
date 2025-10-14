@@ -1,0 +1,217 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<nav class="main-header navbar navbar-expand navbar-light" th:fragment="layout_header">
+
+    <!-- ===== TRÁI: NÚT MỞ SIDEBAR ===== -->
+    <ul class="navbar-nav align-items-center">
+        <li class="nav-item">
+            <a class="nav-link text-primary" href="#" id="toggleSidebar" role="button" title="Mở menu">
+                <i class="fas fa-bars"></i>
+            </a>
+        </li>
+    </ul>
+
+    <!-- ===== PHẢI: THANH CÔNG CỤ ===== -->
+    <ul class="navbar-nav ml-auto align-items-center">
+
+        <!-- TÌM KIẾM -->
+        <li class="nav-item">
+            <form class="d-flex align-items-center position-relative" id="searchForm" role="search">
+                <input class="form-control form-control-sm pl-3 pr-5" type="search" placeholder="Tìm kiếm..."
+                       aria-label="Search" id="searchInput">
+                <i class="fas fa-search position-absolute" id="searchIcon"></i>
+            </form>
+        </li>
+
+        <!-- THÔNG BÁO / TIN NHẮN -->
+        <li class="nav-item dropdown">
+            <a class="nav-link position-relative" href="#" id="notificationToggle" data-toggle="dropdown"
+               role="button" title="Tin nhắn / Thông báo">
+                <i class="fas fa-bell"></i>
+                <span class="badge badge-danger navbar-badge" id="messageBadge" style="display:none;">0</span>
+            </a>
+
+            <div class="dropdown-menu dropdown-menu-right shadow-sm border-0 rounded"
+                 aria-labelledby="notificationToggle">
+                <span class="dropdown-item dropdown-header font-weight-semibold text-secondary">
+                    Tin nhắn mới
+                </span>
+                <div class="dropdown-divider"></div>
+                <div id="notificationList">
+                    <a href="#" class="dropdown-item text-center text-muted">Không có tin nhắn mới</a>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer text-center text-primary">Xem tất cả</a>
+            </div>
+        </li>
+
+        <!-- NGƯỜI DÙNG -->
+        <li class="nav-item dropdown">
+            <a class="nav-link" data-toggle="dropdown" href="#" title="Tài khoản người dùng">
+                <i class="fas fa-user-circle"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow-sm border-0 rounded">
+                <a href="#" class="dropdown-item">
+                    <i class="fas fa-user mr-2 text-primary"></i> Hồ sơ cá nhân
+                </a>
+                <a href="#" class="dropdown-item">
+                    <i class="fas fa-cog mr-2 text-primary"></i> Cài đặt
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="/dang-nhap" class="dropdown-item text-danger">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
+                </a>
+            </div>
+        </li>
+    </ul>
+
+    <!-- ===== CSS HEADER ===== -->
+    <style>
+        .main-header {
+            background: #ffffff !important;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            height: 58px;
+        }
+
+        /* 🌟 Làm icon nổi bật hơn */
+        .navbar-nav .nav-link i {
+            font-size: 17px;
+            color: #495057; /* Xám đậm dễ nhìn trên nền trắng */
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        /* Khi hover hoặc focus → icon nổi bật */
+        .navbar-nav .nav-link:hover i,
+        .navbar-nav .nav-link:focus i {
+            color: #007bff; /* xanh dương sáng */
+            transform: scale(1.1);
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+            color: #495057 !important;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: #e3f2fd;
+            border-radius: 6px;
+        }
+
+        /* Badge đỏ hiển thị số tin nhắn */
+        .navbar-badge {
+            position: absolute;
+            top: 8px;
+            right: 6px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            font-size: 11px;
+            padding: 2px 6px;
+            font-weight: 600;
+        }
+
+        /* User dropdown */
+        .dropdown-menu {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            min-width: 260px;
+        }
+
+        .dropdown-menu a.dropdown-item {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .dropdown-menu a.dropdown-item:hover {
+            background: #e3f2fd;
+            color: #0d6efd !important;
+        }
+
+        /* ===== KHUNG TÌM KIẾM ===== */
+        #searchForm {
+            position: relative;
+            margin-right: 10px;
+        }
+
+        #searchInput {
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 14px;
+            padding: 6px 32px 6px 12px;
+            width: 180px;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+            width: 220px;
+        }
+
+        #searchIcon {
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 14px;
+            color: #495057;
+            transition: color 0.2s;
+        }
+
+        #searchInput:focus+#searchIcon,
+        #searchIcon:hover {
+            color: #007bff;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("toggleSidebar");
+            if (btn) {
+                btn.addEventListener("click", e => {
+                    e.preventDefault();
+                    document.body.classList.toggle("sidebar-collapsed");
+                });
+            }
+
+            const badge = document.getElementById("messageBadge");
+            const list = document.getElementById("notificationList");
+            const unreadMessages = 3;
+            if (badge && list) {
+                if (unreadMessages > 0) {
+                    badge.textContent = unreadMessages;
+                    badge.style.display = "inline-block";
+                    list.innerHTML = `
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-envelope mr-2 text-primary"></i> Bạn có ${unreadMessages} tin nhắn chưa đọc
+                        </a>`;
+                } else {
+                    badge.style.display = "none";
+                    list.innerHTML = `<a href="#" class="dropdown-item text-center text-muted">Không có tin nhắn mới</a>`;
+                }
+            }
+
+            const input = document.getElementById("searchInput");
+            const icon = document.getElementById("searchIcon");
+            function doSearch() {
+                const keyword = input.value.trim();
+                if (keyword) console.log("Tìm kiếm:", keyword);
+            }
+            if (input && icon) {
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        doSearch();
+                    }
+                });
+                icon.addEventListener("click", doSearch);
+            }
+        });
+    </script>
+</nav>
+</html>

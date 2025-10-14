@@ -1,0 +1,319 @@
+<aside class="main-sidebar sidebar-dark-primary elevation-4" th:fragment="layout_menu">
+    <div class="sidebar-shell">
+        <!-- Logo -->
+        <a href="/admin" class="brand-link text-center">
+            <!--        <img src="/dist/img/AdminLTELogo.png" alt="AdminLTE Logo"-->
+            <!--             class="brand-image img-circle elevation-3" style="opacity:.9">-->
+            <span class="brand-text font-weight-light">My Shop</span>
+        </a>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <nav class="mt-3">
+                <!-- GIỮ data-widget="treeview" để AdminLTE lo hiệu ứng -->
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" data-accordion="false"
+                    role="menu">
+
+                    <!-- Trang chủ -->
+                    <li class="nav-item">
+                        <a href="/admin" class="nav-link">
+                            <i class="nav-icon fas fa-home"></i>
+                            <p>Trang chủ</p>
+                        </a>
+                    </li>
+
+                    <!-- Quản lý sản phẩm -->
+                    <li class="nav-item has-treeview">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-box"></i>
+                            <p>
+                                Quản lý sản phẩm
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item"><a href="/admin/san-pham" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Sản phẩm</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/chat-lieu-de" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Chất liệu đế</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/chat-lieu-vai" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Chất liệu vải</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/thuong-hieu" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Thương hiệu</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/mau-sac" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Màu sắc</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/kich-co" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Kích cỡ</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/danh-muc" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Danh mục</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/xuat-xu" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Xuất xứ</p>
+                                </a></li>
+                            <li class="nav-item"><a href="/admin/hinh-anh" class="nav-link"><i
+                                        class="far fa-square nav-icon"></i>
+                                    <p>Hình ảnh</p>
+                                </a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Đơn hàng -->
+                    <li class="nav-item">
+                        <a href="/admin/don-hang" class="nav-link">
+                            <i class="nav-icon fas fa-shopping-cart"></i>
+                            <p>Đơn hàng</p>
+                        </a>
+                    </li>
+
+                    <!--                &lt;!&ndash; Thoát &ndash;&gt;-->
+                    <!--                <li class="nav-item mt-2">-->
+                    <!--                    <a href="/logout" class="nav-link text-danger">-->
+                    <!--                        <i class="nav-icon fas fa-sign-out-alt"></i>-->
+                    <!--                        <p>Thoát</p>-->
+                    <!--                    </a>-->
+                    <!--                </li>-->
+
+                </ul>
+            </nav>
+        </div>
+        <!-- ===== FOOTER SIDEBAR ===== -->
+        <div class="sidebar-footer text-center">
+            <p class="mb-1">© 2025 My Shop</p>
+            <small>Phiên bản 1.0.0</small>
+        </div>
+    </div>
+    <!-- Chỉ giữ logic tô sáng theo URL, KHÔNG tự toggle menu -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const current = window.location.pathname;
+            document.querySelectorAll(".nav-link[href]").forEach(a => {
+                const href = a.getAttribute("href");
+                if (href && href !== "#" && href === current) {
+                    a.classList.add("active");
+                    const parent = a.closest(".has-treeview");
+                    if (parent) {
+                        parent.classList.add("menu-open");               // mở nhóm chứa item active
+                        const parentLink = parent.querySelector(":scope > a.nav-link");
+                        if (parentLink) parentLink.classList.add("active");
+                    }
+                }
+            });
+        });
+    </script>
+
+    <style>
+        /* ===== KHUNG CỐ ĐỊNH (không nền/không đổ bóng) ===== */
+        .main-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100%;
+            z-index: 1030;
+            overflow: hidden;
+            /* tránh lộ phần trượt */
+            background: transparent !important;
+            /* KHÔNG nền */
+            border: none !important;
+            /* KHÔNG viền */
+            box-shadow: none !important;
+            /* chặn elevation-4 */
+        }
+
+        /* ===== VỎ DI CHUYỂN: brand + menu + footer + nền + viền ===== */
+        .sidebar-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 250px;
+            /* đúng bề rộng */
+            background: #ffffff;
+            /* nền đi theo */
+            color: #000;
+            border-right: 1px solid #e5e7eb;
+            /* viền đi theo */
+            transform: translateX(0);
+            transition: transform 0.35s cubic-bezier(.4, 0, .2, 1);
+            will-change: transform;
+        }
+
+        /* Thu gọn → kéo cả khối (ẩn luôn cả viền 1px) */
+        body.sidebar-collapsed .sidebar-shell {
+            transform: translateX(calc(-250px - 1px));
+            /* -250px - viền 1px */
+        }
+
+        /* ===== LOGO (BRAND) ===== */
+        .brand-link {
+            background: #001f3f;
+            color: #ffffff !important;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            padding: 14px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: block;
+            width: 100%;
+            margin: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        /* ===== KHU VỰC MENU ===== */
+        .main-sidebar .sidebar {
+            background: #001f3f;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding-bottom: 60px;
+        }
+
+        /* ===== HEADER & CONTENT ===== */
+        .main-header,
+        .content-wrapper {
+            margin-left: 250px;
+            transition: margin-left 0.35s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        /* Khi thu gọn → full width (đè mọi rule của AdminLTE) */
+        body.sidebar-collapsed .main-header,
+        body.sidebar-collapsed .content-wrapper {
+            margin-left: 0 !important;
+        }
+
+        body.sidebar-collapsed.sidebar-mini .main-header,
+        body.sidebar-collapsed.sidebar-mini .content-wrapper {
+            margin-left: 0 !important;
+        }
+
+
+        /* ===== FOOTER SIDEBAR ===== */
+        .sidebar-footer {
+            flex-shrink: 0;
+            background: #001f3f;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .sidebar-footer p {
+            margin: 0;
+            font-weight: 600;
+            color: #0d6efd;
+        }
+
+        .sidebar-footer small {
+            color: #6c757d;
+        }
+
+
+        /* ===== LINK CHUNG ===== */
+        .nav-link {
+            color: #FFFFFF !important;
+            border-radius: 6px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: #e3f2fd;
+            /* xanh nhạt khi hover */
+            color: #FFFFFF !important;
+        }
+
+        .nav-link.active {
+            background: #cfe2ff;
+            /* xanh nhạt khi active */
+            color: #FFFFFF !important;
+            font-weight: 600;
+        }
+
+        /* ===== MENU CON ===== */
+        .nav-treeview {
+            background: #ffffff;
+            /* nền trắng đồng bộ */
+            border-radius: 8px;
+            margin: 6px 14px;
+            /* cách đều 2 bên sidebar */
+            padding: 6px 0;
+            width: 205px !important;
+            /* cố định chiều rộng */
+            min-width: 205px !important;
+            max-width: 205px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            /* đổ bóng nhẹ */
+        }
+
+        .nav-treeview .nav-item {
+            margin: 2px 0;
+        }
+
+        .nav-treeview .nav-link {
+            font-size: 14px;
+            color: #FFFFFF !important;
+            padding-left: 30px;
+            border-radius: 4px;
+            background: transparent;
+        }
+
+        .nav-treeview .nav-link:hover {
+            background: #cfe2ff;
+            /* xanh nhạt khi hover */
+            color: #FFFFFF !important;
+        }
+
+        .nav-treeview .nav-link.active {
+            background: #cfe2ff;
+            /* xanh nhạt khi chọn */
+            color: #000000 !important;
+            font-weight: 600;
+        }
+
+        /* ===== ICON ===== */
+        .nav-icon {
+            color: #FFFFFF;
+            /* icon cùng màu với chữ */
+            margin-right: 10px;
+        }
+
+        .nav-link:hover .nav-icon,
+        .nav-link.active .nav-icon {
+            color: #FFFFFF;
+            /* giữ nguyên đen khi hover hoặc active */
+        }
+
+        .nav-treeview .nav-link i.nav-icon {
+            font-size: 13px;
+            color: #FFFFFF;
+            /* icon con cũng đen */
+        }
+
+
+        /* ===== CĂN CHỈNH ===== */
+        .nav-sidebar>.nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-treeview .nav-link i.nav-icon {
+            font-size: 13px;
+            color: #0d6efd;
+        }
+    </style>
+
+</aside>

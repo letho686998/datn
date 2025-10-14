@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="${CONTENT_TITLE} - Quản trị hệ thống">Quản trị hệ thống</title>
+    <link rel="icon" type="image/png" href="/img2/favor1.png">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <!--    &lt;!&ndash; FontAwesome &ndash;&gt;-->
+    <!--    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">-->
+
+    <!-- Bootstrap JS và jQuery -->
+    <!--    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>-->
+    <!--    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>-->
+
+
+    <!-- AdminLTE & Bootstrap -->
+    <link rel="stylesheet" th:href="@{/plugins/fontawesome-free/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+    <script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+    <script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/dist/js/adminlte.min.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+
+        <!-- Header -->
+        <div th:replace="admin/common/Header :: layout_header"></div>
+
+        <!-- Sidebar -->
+        <div th:replace="admin/common/Menu :: layout_menu"></div>
+
+        <!-- Content -->
+        <div class="content-wrapper">
+            <section class="content">
+                <div class="container-fluid" layout:fragment="content">
+                    <!-- Nội dung các trang con sẽ được chèn tại đây -->
+                </div>
+            </section>
+        </div>
+        <div layout:fragment="scripts"></div>
+        <!-- Footer -->
+        <!--    <div th:replace="admin/common/Footer :: layout_footer"></div>-->
+    </div>
+</body>
+
+</html>

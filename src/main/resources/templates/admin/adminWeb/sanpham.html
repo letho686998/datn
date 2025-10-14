@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layout/Layout}">
+
+<head>
+    <title layout:title="Quản lý sản phẩm"></title>
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            background-color: #f4f6f9;
+            overflow: hidden;
+        }
+
+        /* 1️⃣ Nới chiều cao tổng thể */
+        .page-content-section {
+            height: calc(100vh - 40px);
+            /* Tăng không gian hiển thị */
+            padding-bottom: 0;
+            /* Loại bỏ padding dư dưới */
+            box-sizing: border-box;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            background: #fff;
+        }
+
+        /* 2️⃣ Cho card-body co giãn hợp lý */
+        .card-body {
+            flex: 1;
+            padding: 8px 15px 10px 15px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* Đẩy nội dung lên trên */
+            overflow: visible !important;
+            /* Cho phép phần pagination hiển thị */
+        }
+
+        /* 🌿 FORM */
+        .form-row .form-control {
+            height: 34px;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-input {
+            cursor: pointer;
+            background-color: #fff;
+        }
+
+        /* 🔹 Dropdown đẹp */
+        .dropdown-list {
+            display: none;
+            position: absolute;
+            top: 36px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 50;
+            padding: 4px 0;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .dropdown-list.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #e7f1ff;
+        }
+
+        /* 📋 Bảng sản phẩm */
+        .table-container {
+            background: #fff;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            /* ↓ Kéo bảng lên gần form hơn */
+            margin-top: 2px;
+            /* trước đây: 10px */
+            position: relative;
+            top: -6px;
+            /* kéo khối bảng lên nhẹ */
+            transition: opacity 0.25s ease-in-out;
+        }
+
+        .table thead th {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .table td {
+            text-align: center;
+            vertical-align: middle !important;
+            font-size: 0.9rem;
+        }
+
+        /* 🟩 Hàng được chọn */
+        .table tr.selected {
+            background-color: #d0ebff !important;
+            transition: background-color 0.25s ease-in-out;
+        }
+
+        /* 3️⃣ Đảm bảo pagination nằm gọn trong khung */
+        .pagination {
+            margin-top: 8px !important;
+            margin-bottom: 4px !important;
+            position: relative;
+            z-index: 2;
+        }
+
+        #btn-toggle-view {
+            float: right;
+        }
+
+        /* 🔍 Ô tìm kiếm (giữ cao gần form) */
+        /* 🔍 Ô tìm kiếm + nút chuyển đổi bảng */
+        #search-input {
+            flex: 1;
+            max-width: 300px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            padding-left: 14px;
+        }
+
+        #search-input:focus {
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.4);
+            border-color: #007bff;
+        }
+
+        #btn-toggle-view {
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        #btn-toggle-view:hover {
+            background-color: #007bff;
+            color: #fff !important;
+            transform: scale(1.05);
+        }
+
+        /* ⚙️ Nút */
+        #btn-add,
+        #btn-update {
+            min-width: 90px;
+            height: 34px;
+            font-size: 0.85rem;
+            margin-left: 4px;
+            padding: 4px 10px;
+        }
+
+        /* 🔖 Tiêu đề của bảng (Sản phẩm đang KD / Ngừng KD) kéo lên gần form hơn */
+        #active-container>h6,
+        #inactive-container>h6 {
+            margin: 0 0 6px 0;
+            /* giảm khoảng dưới */
+            position: relative;
+            top: -6px;
+            /* kéo tiêu đề lên nhẹ */
+        }
+
+        /* 🌈 Hiệu ứng shimmer khi loading */
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+            background: #f6f7f8;
+            background-image: linear-gradient(to right,
+                    #f6f7f8 0%,
+                    #edeef1 20%,
+                    #f6f7f8 40%,
+                    #f6f7f8 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 100%;
+            animation: shimmer 1.2s linear infinite forwards;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -800px 0;
+            }
+
+            100% {
+                background-position: 800px 0;
+            }
+        }
+
+        /* Khối skeleton trong bảng */
+        .skeleton-row {
+            height: 36px;
+        }
+
+        .skeleton-cell {
+            height: 14px;
+            width: 80%;
+            border-radius: 6px;
+            margin: 6px auto;
+        }
+
+        /* 🌐 Responsive nhẹ cho màn hình nhỏ hơn laptop */
+        @media (max-width: 1200px) {
+
+            .form-row .col-md-2,
+            .form-row .col-md-3 {
+                flex: 0 0 50%;
+                max-width: 50%;
+                margin-bottom: 8px;
+            }
+
+            #search-input {
+                width: 100%;
+                margin-top: 6px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .form-row {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .form-row .col-md-2,
+            .form-row .col-md-3,
+            .form-row .col-md-1 {
+                flex: 0 0 100%;
+                max-width: 100%;
+                margin-bottom: 10px;
+            }
+
+            #btn-add,
+            #btn-update {
+                width: 100%;
+                margin-top: 5px;
+            }
+
+            .card-header h5 {
+                font-size: 1rem;
+            }
+
+            #btn-toggle-view {
+                font-size: 0.85rem;
+                padding: 4px 8px;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            /* 🧩 Cho bảng sản phẩm cuộn ngang */
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table {
+                min-width: 800px;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+            }
+
+            .pagination .page-item {
+                margin: 2px 3px;
+            }
+
+            /* Tối ưu khoảng cách tổng thể */
+            .page-content-section {
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+            #btn-toggle-view {
+                margin-top: 8px;
+                width: 100%;
+            }
+
+            .table td,
+            .table th {
+                font-size: 0.8rem;
+                padding: 4px;
+            }
+
+            .btn-sm {
+                padding: 3px 6px;
+                font-size: 0.8rem;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <section layout:fragment="content" class="page-content-section container-fluid">
+        <div class="card shadow-sm border-0">
+            <div class="card-header text-white py-2 d-flex justify-content-between align-items-center"
+                style="background: #001f3f">
+                <h5 class="mb-0"><i class="fas fa-box"></i> Quản lý sản phẩm</h5>
+            </div>
+
+            <div class="card-body">
+                <!-- 🌿 FORM -->
+                <form id="product-form" class="mb-3">
+                    <input type="hidden" id="product-id">
+                    <div class="form-row align-items-center flex-wrap">
+                        <div class="col-md-2">
+                            <input type="text" class="form-control" id="maSanPham" placeholder="Mã SP (auto)" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" id="tenSanPham" placeholder="Tên sản phẩm">
+                        </div>
+
+                        <!-- 🏷️ Thương hiệu -->
+                        <div class="col-md-2 position-relative">
+                            <input type="text" class="form-control dropdown-input" id="thuongHieuInput"
+                                placeholder="Chọn thương hiệu" readonly>
+                            <div class="dropdown-list" id="thuongHieuList"></div>
+                        </div>
+
+                        <!-- 📂 Danh mục -->
+                        <div class="col-md-2 position-relative">
+                            <input type="text" class="form-control dropdown-input" id="danhMucInput"
+                                placeholder="Chọn danh mục" readonly>
+                            <div class="dropdown-list" id="danhMucList"></div>
+                        </div>
+
+                        <!-- ⚙️ Trạng thái -->
+                        <div class="col-md-2 position-relative">
+                            <input type="text" class="form-control dropdown-input" id="trangThaiInput"
+                                placeholder="Chọn trạng thái" readonly>
+                            <div class="dropdown-list" id="trangThaiList">
+                                <div class="dropdown-item" data-id="1">Đang kinh doanh</div>
+                                <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-1 text-right">
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-add">
+                                <i class="fas fa-plus"></i> Thêm
+                            </button>
+                            <button type="button" class="btn btn-success btn-sm" id="btn-update">
+                                <i class="fas fa-save"></i> Lưu
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 🔍 Ô tìm kiếm + nút chuyển đổi -->
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <input type="text" id="search-input" class="form-control form-control-sm"
+                        placeholder="🔍 Tìm kiếm sản phẩm... (Tên, Mã, Danh mục, Thương hiệu)">
+                    <button id="btn-toggle-view" class="btn btn-outline-primary btn-sm fw-semibold px-3 py-1 shadow-sm">
+                        <i class="fas fa-sync-alt me-1"></i> <span>Xem sản phẩm ngừng KD</span>
+                    </button>
+                </div>
+
+                <!-- 🟢 BẢNG SẢN PHẨM -->
+                <div id="active-container">
+                    <h6 class="text-success mt-2"><i class="fas fa-play-circle"></i> Sản phẩm đang kinh doanh</h6>
+                    <div class="table-container" id="active-table-wrap">
+                        <table class="table table-hover table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã SP</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Thương hiệu</th>
+                                    <th>Danh mục</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-active"></tbody>
+                        </table>
+                    </div>
+                    <ul class="pagination justify-content-center" id="pagination-active"></ul>
+                </div>
+
+                <!-- 🔴 BẢNG NGỪNG KD -->
+                <div id="inactive-container" style="display:none;">
+                    <h6 class="text-danger mt-2"><i class="fas fa-pause-circle"></i> Sản phẩm ngừng kinh doanh</h6>
+                    <div class="table-container" id="inactive-table-wrap">
+                        <table class="table table-hover table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã SP</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Thương hiệu</th>
+                                    <th>Danh mục</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-inactive"></tbody>
+                        </table>
+                    </div>
+                    <ul class="pagination justify-content-center" id="pagination-inactive"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌿 SCRIPT -->
+    <div layout:fragment="scripts">
+        <script>
+            $(document).ready(function () {
+                const pageSize = 7;
+                let activeList = [], inactiveList = [], filteredActive = [], filteredInactive = [];
+                let activePage = 1, inactivePage = 1;
+                let selectedId = null;
+
+                // --- LOAD DROPDOWN DATA ---
+                async function loadDropdownData() {
+                    const thuongHieuRes = await axios.get('/api/thuong-hieu/getAll');
+                    const danhMucRes = await axios.get('/api/danh-muc/getAll');
+                    $('#thuongHieuList').empty();
+                    thuongHieuRes.data.forEach(th => $('#thuongHieuList').append(`<div class="dropdown-item" data-id="${th.id}">${th.tenThuongHieu}</div>`));
+                    $('#danhMucList').empty();
+                    danhMucRes.data.forEach(dm => $('#danhMucList').append(`<div class="dropdown-item" data-id="${dm.id}">${dm.tenDanhMuc}</div>`));
+                }
+
+                // --- DROPDOWN ---
+                $(document).on('click', '.dropdown-input', function () {
+                    const listId = '#' + $(this).attr('id').replace('Input', 'List');
+                    $('.dropdown-list').not(listId).removeClass('show');
+                    $(listId).toggleClass('show');
+                });
+
+                $(document).on('click', '.dropdown-item', function () {
+                    const id = $(this).data('id');
+                    const text = $(this).text();
+                    const listId = $(this).parent().attr('id');
+                    const inputId = '#' + listId.replace('List', 'Input');
+                    $(inputId).val(text).data('id', id);
+                    $(this).parent().removeClass('show');
+                });
+
+                $(document).click(function (e) {
+                    if (!$(e.target).closest('.dropdown-input, .dropdown-list').length)
+                        $('.dropdown-list').removeClass('show');
+                });
+
+                // --- HIỆU ỨNG SHIMMER ---
+                function showSkeleton(tableId, rowCount = 6, colCount = 6) {
+                    const $table = $(tableId);
+                    $table.empty();
+                    for (let i = 0; i < rowCount; i++) {
+                        let row = '<tr class="skeleton-row">';
+                        for (let j = 0; j < colCount; j++) {
+                            row += `<td><div class="shimmer skeleton-cell"></div></td>`;
+                        }
+                        row += '</tr>';
+                        $table.append(row);
+                    }
+                }
+
+
+                // --- LOAD SẢN PHẨM ---
+                async function loadProducts() {
+                    // 🟢 Hiển thị hiệu ứng skeleton trước khi load
+                    showSkeleton('#table-active', 7, 6);
+                    showSkeleton('#table-inactive', 7, 6);
+
+                    try {
+                        const res = await axios.get('/api/san-pham/getAll');
+                        const data = res.data || [];
+                        activeList = data.filter(sp => sp.trangThai === 1);
+                        inactiveList = data.filter(sp => sp.trangThai === 0);
+                        filteredActive = activeList;
+                        filteredInactive = inactiveList;
+
+                        // 🕐 Delay nhẹ để người dùng thấy shimmer (giống Shopee)
+                        setTimeout(renderTables, 600);
+                    } catch (e) {
+                        console.error(e);
+                        alert('❌ Lỗi khi tải dữ liệu sản phẩm!');
+                    }
+                }
+
+                // async function loadProducts() {
+                //     const res = await axios.get('/api/san-pham/getAll');
+                //     const data = res.data || [];
+                //     activeList = data.filter(sp => sp.trangThai === 1);
+                //     inactiveList = data.filter(sp => sp.trangThai === 0);
+                //     filteredActive = activeList;
+                //     filteredInactive = inactiveList;
+                //     renderTables();
+                // }
+
+                function renderTables() {
+                    renderTable('#table-active', filteredActive, activePage, '#pagination-active', true);
+                    renderTable('#table-inactive', filteredInactive, inactivePage, '#pagination-inactive', false);
+                }
+
+                function renderTable(tableId, list, page, paginationId, isActive) {
+                    const start = (page - 1) * pageSize;
+                    const slice = list.slice(start, start + pageSize);
+                    const $table = $(tableId).empty();
+
+                    if (!slice.length) {
+                        $table.append('<tr><td colspan="6" class="text-center text-muted">Không có dữ liệu</td></tr>');
+                        return;
+                    }
+
+                    slice.forEach(sp => {
+                        $table.append(`
+                <tr class="product-row" data-id="${sp.id}">
+                    <td>${sp.maSanPham}</td>
+                    <td>${sp.tenSanPham}</td>
+                    <td>${sp.tenThuongHieu || '-'}</td>
+                    <td>${sp.tenDanhMuc || '-'}</td>
+                    <td>${sp.ngayTao ? new Date(sp.ngayTao).toLocaleDateString('vi-VN') : ''}</td>
+                    <td>
+    <!-- 👁 Nút Xem chi tiết -->
+    <button class="btn btn-sm btn-info btn-view" data-id="${sp.id}" title="Xem sản phẩm chi tiết">
+        <i class="fas fa-eye"></i>
+    </button>
+
+    <!-- 🔁 Nút đổi trạng thái -->
+    <button class="btn btn-sm ${isActive ? 'btn-warning' : 'btn-success'} btn-toggle" data-id="${sp.id}" title="${isActive ? 'Ngừng kinh doanh' : 'Khôi phục kinh doanh'}">
+        <i class="fas ${isActive ? 'fa-ban' : 'fa-undo'}"></i>
+    </button>
+
+    <!-- 🗑 Nút xóa -->
+    <button class="btn btn-sm btn-danger btn-delete" data-id="${sp.id}" title="Xóa sản phẩm">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+</td>
+
+                </tr>
+            `);
+                    });
+
+                    const totalPages = Math.ceil(list.length / pageSize);
+                    const $pagination = $(paginationId).empty();
+                    for (let i = 1; i <= totalPages; i++) {
+                        $pagination.append(`<li class="page-item ${i === page ? 'active' : ''}">
+                <a class="page-link" href="#">${i}</a></li>`);
+                    }
+                    $pagination.find('.page-link').click(e => {
+                        e.preventDefault();
+                        const newPage = parseInt($(e.target).text());
+                        if (isActive) { activePage = newPage; } else { inactivePage = newPage; }
+                        renderTables();
+                    });
+                }
+
+                // --- CLICK CHỌN SP ---
+                $(document).on('click', '.product-row', async function (e) {
+                    if ($(e.target).closest('button').length) return;
+                    $('.product-row').removeClass('selected');
+                    $(this).addClass('selected');
+                    selectedId = $(this).data('id');
+                    try {
+                        const res = await axios.get(`/api/san-pham/${selectedId}`);
+                        const sp = res.data;
+                        $('#product-id').val(sp.id);
+                        $('#maSanPham').val(sp.maSanPham);
+                        $('#tenSanPham').val(sp.tenSanPham);
+                        $('#thuongHieuInput').val(sp.tenThuongHieu).data('id', sp.thuongHieuId);
+                        $('#danhMucInput').val(sp.tenDanhMuc).data('id', sp.danhMucId);
+                        $('#trangThaiInput').val(sp.trangThai === 1 ? 'Đang kinh doanh' : 'Ngừng kinh doanh')
+                            .data('id', sp.trangThai);
+                    } catch {
+                        alert('Không thể tải thông tin sản phẩm!');
+                    }
+                });
+
+                // --- CHUYỂN TRẠNG THÁI SẢN PHẨM ---
+                $(document).on('click', '.btn-toggle', async function () {
+                    const id = $(this).data('id');
+                    const isActive = $(this).hasClass('btn-warning'); // nếu đang có class btn-warning => đang KD
+                    const newStatus = isActive ? 0 : 1; // 0: ngừng KD, 1: đang KD
+
+                    if (!id) return;
+                    const confirmMsg = isActive
+                        ? 'Bạn có chắc muốn ngừng kinh doanh sản phẩm này không?'
+                        : 'Bạn có chắc muốn khôi phục kinh doanh sản phẩm này không?';
+
+                    if (!confirm(confirmMsg)) return;
+
+                    try {
+                        // 🟢 Hiệu ứng loading shimmer khi đang cập nhật
+                        // showSkeleton('#table-active', 6, 6);
+                        // showSkeleton('#table-inactive', 6, 6);
+
+                        // Lấy thông tin hiện tại của sản phẩm
+                        const res = await axios.get(`/api/san-pham/${id}`);
+                        const sp = res.data;
+
+                        // Gửi đầy đủ dữ liệu cập nhật (bao gồm cả tên, thương hiệu, danh mục)
+                        await axios.put(`/api/san-pham/update/${id}`, {
+                            tenSanPham: sp.tenSanPham,
+                            thuongHieuId: sp.thuongHieuId,
+                            danhMucId: sp.danhMucId,
+                            trangThai: newStatus
+                        });
+
+                        alert('✅ Đã cập nhật trạng thái sản phẩm!');
+                        loadProducts();
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ Lỗi khi cập nhật trạng thái sản phẩm!');
+                    }
+                });
+
+                // --- XEM CHI TIẾT SẢN PHẨM ---
+                $(document).on('click', '.btn-view', function () {
+                    const id = $(this).data('id');
+                    if (!id) return;
+                    window.location.href = `/admin/san-pham/san-pham-chi-tiet?id=${id}`;
+                });
+
+                // --- XÓA SẢN PHẨM ---
+                $(document).on('click', '.btn-delete', async function () {
+                    const id = $(this).data('id');
+                    if (!id) return;
+
+                    const confirmMsg = '⚠️ Bạn có chắc chắn muốn xóa sản phẩm này không?';
+                    if (!confirm(confirmMsg)) return;
+
+                    try {
+                        await axios.delete(`/api/san-pham/delete/${id}`);
+                        alert('🗑️ Đã xóa sản phẩm thành công!');
+                        loadProducts(); // ✅ Reload lại danh sách
+                    } catch (err) {
+                        console.error('❌ Lỗi khi xóa sản phẩm:', err);
+                        if (err.response && err.response.status === 409) {
+                            alert('❌ Không thể xóa sản phẩm vì đang có dữ liệu liên quan (ví dụ sản phẩm chi tiết, đơn hàng, ...).');
+                        } else {
+                            alert('❌ Xóa sản phẩm thất bại! Vui lòng thử lại.');
+                        }
+                    }
+                });
+
+
+                // --- THÊM SẢN PHẨM ---
+                $('#btn-add').click(async function () {
+                    try {
+                        const tenSanPham = $('#tenSanPham').val().trim();
+                        const thuongHieuId = $('#thuongHieuInput').data('id');
+                        const danhMucId = $('#danhMucInput').data('id');
+                        const trangThai = $('#trangThaiInput').data('id') ?? 1;
+
+                        if (!tenSanPham || !thuongHieuId || !danhMucId) {
+                            alert('⚠️ Vui lòng nhập đầy đủ Tên sản phẩm, Thương hiệu và Danh mục!');
+                            return;
+                        }
+
+                        // 🔍 Kiểm tra sản phẩm đã tồn tại chưa
+                        const resAll = await axios.get('/api/san-pham/getAll');
+                        const existed = (resAll.data || []).some(sp =>
+                            sp.tenSanPham.trim().toLowerCase() === tenSanPham.toLowerCase() &&
+                            sp.thuongHieuId === thuongHieuId &&
+                            sp.danhMucId === danhMucId
+                        );
+
+                        if (existed) {
+                            alert('❌ Sản phẩm này đã tồn tại! Vui lòng kiểm tra lại.');
+                            return;
+                        }
+
+                        // ✅ Nếu chưa tồn tại thì thêm mới
+                        const data = {
+                            tenSanPham,
+                            thuongHieuId,
+                            danhMucId,
+                            trangThai
+                        };
+
+                        await axios.post('/api/san-pham/add', data);
+                        alert('✅ Thêm sản phẩm thành công!');
+                        loadProducts();
+                        $('#product-form')[0].reset();
+
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ Lỗi khi thêm sản phẩm!');
+                    }
+                });
+
+
+
+                // --- UPDATE ---
+                $('#btn-update').click(async function () {
+                    if (!selectedId) return alert('⚠️ Vui lòng chọn sản phẩm để cập nhật!');
+                    const data = {
+                        tenSanPham: $('#tenSanPham').val(),
+                        thuongHieuId: $('#thuongHieuInput').data('id'),
+                        danhMucId: $('#danhMucInput').data('id'),
+                        trangThai: $('#trangThaiInput').data('id')
+                    };
+                    await axios.put(`/api/san-pham/update/${selectedId}`, data);
+                    alert('✅ Cập nhật thành công!');
+                    loadProducts();
+                });
+
+                // --- SEARCH + TOGGLE giữ nguyên ---
+                $('#search-input').on('input', function () {
+                    const keyword = $(this).val().toLowerCase().trim();
+                    const $activeWrap = $('#active-table-wrap, #inactive-table-wrap');
+                    $activeWrap.css('opacity', 0.5);
+                    setTimeout(() => {
+                        filteredActive = activeList.filter(sp =>
+                            (sp.maSanPham || '').toLowerCase().includes(keyword) ||
+                            (sp.tenSanPham || '').toLowerCase().includes(keyword) ||
+                            (sp.tenThuongHieu || '').toLowerCase().includes(keyword) ||
+                            (sp.tenDanhMuc || '').toLowerCase().includes(keyword)
+                        );
+                        filteredInactive = inactiveList.filter(sp =>
+                            (sp.maSanPham || '').toLowerCase().includes(keyword) ||
+                            (sp.tenSanPham || '').toLowerCase().includes(keyword) ||
+                            (sp.tenThuongHieu || '').toLowerCase().includes(keyword) ||
+                            (sp.tenDanhMuc || '').toLowerCase().includes(keyword)
+                        );
+                        renderTables();
+                        $activeWrap.css('opacity', 1);
+                    }, 150);
+                });
+
+                $('#btn-toggle-view').click(() => {
+                    const showActive = $('#active-container').is(':visible');
+                    if (showActive) {
+                        $('#active-container').fadeOut(150, () => $('#inactive-container').fadeIn(150));
+                        $('#btn-toggle-view').html('<i class="fas fa-exchange-alt"></i> Xem sản phẩm đang KD');
+                    } else {
+                        $('#inactive-container').fadeOut(150, () => $('#active-container').fadeIn(150));
+                        $('#btn-toggle-view').html('<i class="fas fa-exchange-alt"></i> Xem sản phẩm ngừng KD');
+                    }
+                });
+
+                // 🚀 INIT
+                loadDropdownData();
+                loadProducts();
+            });
+        </script>
+    </div>
+</body>
+
+</html>
