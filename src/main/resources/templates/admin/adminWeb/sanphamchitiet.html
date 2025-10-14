@@ -826,6 +826,23 @@
             padding: 4px 2px;
         }
 
+        #sort-select {
+            min-width: 150px;
+            height: 34px;
+            font-size: 0.85rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            background-color: #fff;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #sort-select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);
+        }
+
+
         /* Ô tìm kiếm */
         #search-input {
             flex: 1 1 320px;
@@ -1118,18 +1135,29 @@
                                class="form-control form-control-sm"
                                placeholder="Tìm kiếm sản phẩm chi tiết (Tên, Mã, Màu, Kích cỡ)">
 
-                        <div class="btn-group btn-group-sm" role="group" id="status-filters">
-                            <button type="button" class="btn btn-outline-secondary active" data-status="all">
-                                <i class="fas fa-list"></i> Tất cả
-                            </button>
-                            <button type="button" class="btn btn-success" data-status="1">
-                                <i class="fas fa-check-circle"></i> Đang KD
-                            </button>
-                            <button type="button" class="btn btn-warning" data-status="0">
-                                <i class="fas fa-ban"></i> Ngừng KD
-                            </button>
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="sort-select" class="form-select form-select-sm"
+                                    style="width: 180px; font-size: 0.85rem; border-radius: 6px;">
+                                <option value="maSPCT-asc">Mã SPCT ↑</option>
+                                <option value="maSPCT-desc">Mã SPCT ↓</option>
+                                <option value="date-desc" selected>Ngày cập nhật mới nhất</option>
+                                <option value="date-asc">Ngày cập nhật cũ nhất</option>
+                            </select>
+
+                            <div class="btn-group btn-group-sm" role="group" id="status-filters">
+                                <button type="button" class="btn btn-outline-secondary active" data-status="all">
+                                    <i class="fas fa-list"></i> Tất cả
+                                </button>
+                                <button type="button" class="btn btn-success" data-status="1">
+                                    <i class="fas fa-check-circle"></i> Đang KD
+                                </button>
+                                <button type="button" class="btn btn-warning" data-status="0">
+                                    <i class="fas fa-ban"></i> Ngừng KD
+                                </button>
+                            </div>
                         </div>
                     </div>
+
 
 
 
@@ -1662,6 +1690,27 @@
                     `);
                     }
                     filterAndRenderTable();
+
+                    // ✅ Sau khi load xong bảng, nếu đang xem từ sản phẩm cụ thể → tự động chọn SPCT đầu tiên
+                    if (PRODUCT_ID && cachedSpctList.length > 0) {
+                        // 1️⃣ Lọc danh sách SPCT thuộc sản phẩm hiện tại
+                        const sameProductSPCTs = cachedSpctList.filter(spct => String(spct.sanPhamId) === String(PRODUCT_ID));
+
+                        if (sameProductSPCTs.length > 0) {
+                            // 2️⃣ Lấy sản phẩm chi tiết đầu tiên (ưu tiên mã có _01)
+                            let firstSpct = sameProductSPCTs.find(spct => spct.maSPCT?.endsWith('_01')) || sameProductSPCTs[0];
+
+                            // 3️⃣ Gọi hàm "giả click" vào dòng tương ứng
+                            const $row = $(`.spct-row[data-id="${firstSpct.id}"]`);
+                            if ($row.length) {
+                                $row.trigger('click'); // tự động chọn dòng đầu tiên
+                                // Cuộn đến dòng được chọn (nếu bảng cao)
+                                const rowTop = $row.offset().top - 120;
+                                $('html, body').animate({ scrollTop: rowTop }, 400);
+                            }
+                        }
+                    }
+
                 }
 
                 /* =====================================================
@@ -1685,6 +1734,22 @@
                             (spct.tenKichCo && spct.tenKichCo.toLowerCase().includes(kw))
                         );
                     }
+
+                    // 🔢 3️⃣ Sắp xếp theo lựa chọn người dùng
+                    const sortOption = $('#sort-select').val();
+                    filtered = [...filtered]; // clone để tránh mutate cache
+
+                    if (sortOption === 'maSPCT-asc') {
+                        filtered.sort((a, b) => (a.maSPCT || '').localeCompare(b.maSPCT || ''));
+                    } else if (sortOption === 'maSPCT-desc') {
+                        filtered.sort((a, b) => (b.maSPCT || '').localeCompare(a.maSPCT || ''));
+                    } else if (sortOption === 'date-asc') {
+                        filtered.sort((a, b) => new Date(a.ngayCapNhat || a.ngayTao || 0) - new Date(b.ngayCapNhat || b.ngayTao || 0));
+                    } else if (sortOption === 'date-desc') {
+                        filtered.sort((a, b) => new Date(b.ngayCapNhat || b.ngayTao || 0) - new Date(a.ngayCapNhat || a.ngayTao || 0));
+                    }
+
+
                     // 3️⃣ Phân trang
                     const totalPages = Math.ceil(filtered.length / pageSize);
                     if (currentPage > totalPages) currentPage = 1;
@@ -1742,6 +1807,31 @@
                     });
                     // 5️⃣ Render thanh phân trang
                     renderPagination(totalPages);
+
+                    // ✅ Nếu đang mở từ trang "Sản phẩm" cụ thể → tự động chọn SPCT đầu tiên thuộc sản phẩm đó
+                    if (PRODUCT_ID && cachedSpctList.length > 0) {
+                        // 🔹 Lấy danh sách SPCT cùng sản phẩm
+                        const related = cachedSpctList.filter(spct => String(spct.sanPhamId) === String(PRODUCT_ID));
+
+                        if (related.length > 0) {
+                            // 🔸 Ưu tiên SPCT có mã kết thúc bằng _01, nếu không có thì chọn cái đầu tiên
+                            const firstSPCT = related.find(spct => spct.maSPCT?.endsWith('_01')) || related[0];
+
+                            // 🔸 Chờ 1 chút để bảng render xong
+                            setTimeout(() => {
+                                const $row = $(`.spct-row[data-id="${firstSPCT.id}"]`);
+                                if ($row.length) {
+                                    // Giả click dòng đó (để đổ dữ liệu lên form)
+                                    $row.trigger('click');
+
+                                    // Cuộn nhẹ xuống vị trí dòng đó (nếu cần)
+                                    const rowTop = $row.offset().top - 120;
+                                    $('html, body').animate({ scrollTop: rowTop }, 400);
+                                }
+                            }, 400);
+                        }
+                    }
+
                 }
 
                 /* =====================================================
@@ -2217,6 +2307,26 @@
                     }
                 }
 
+                // 🔍 Lắng nghe ô tìm kiếm
+                $('#search-input').on('input', function () {
+                    searchKeyword = $(this).val();
+                    filterAndRenderTable();
+                });
+
+                // 🎯 Khi thay đổi loại sắp xếp
+                $('#sort-select').on('change', function () {
+                    filterAndRenderTable();
+                });
+
+
+                // 🎯 Lọc theo trạng thái
+                $('#status-filters button').on('click', function () {
+                    $('#status-filters button').removeClass('active');
+                    $(this).addClass('active');
+                    currentStatus = $(this).data('status');
+                    filterAndRenderTable();
+                });
+
                 /* =====================================================
  * 13️⃣ KHỞI TẠO TRANG (INIT)
  * ===================================================== */
@@ -2246,21 +2356,11 @@
                         console.error('❌ Lỗi khi khởi tạo trang:', err);
                         alert('❌ Không thể tải dữ liệu khởi tạo. Vui lòng thử lại hoặc kiểm tra kết nối!');
                     }
+                    $('#sort-select').val('date-desc'); // mặc định sắp xếp theo ngày mới nhất
+
                 })();
 
-                // 🔍 Lắng nghe ô tìm kiếm
-                $('#search-input').on('input', function () {
-                    searchKeyword = $(this).val();
-                    filterAndRenderTable();
-                });
 
-                // 🎯 Lọc theo trạng thái
-                $('#status-filters button').on('click', function () {
-                    $('#status-filters button').removeClass('active');
-                    $(this).addClass('active');
-                    currentStatus = $(this).data('status');
-                    filterAndRenderTable();
-                });
 
 
 
