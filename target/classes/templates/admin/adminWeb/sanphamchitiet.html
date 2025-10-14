@@ -1672,9 +1672,9 @@
             data-status="${spct.trangThai}">
         <i class="fas ${spct.trangThai === 1 ? 'fa-ban' : 'fa-redo'}"></i>
     </button>
-    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">
-        <i class="fas fa-trash-alt"></i>
-    </button>
+<!--    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">-->
+<!--        <i class="fas fa-trash-alt"></i>-->
+<!--    </button>-->
                     </td>
                     </tr>
                     `);
@@ -1798,9 +1798,9 @@
             data-status="${spct.trangThai}">
         <i class="fas ${spct.trangThai === 1 ? 'fa-ban' : 'fa-redo'}"></i>
     </button>
-    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">
-        <i class="fas fa-trash-alt"></i>
-    </button>
+<!--    <button class="btn btn-sm btn-danger btn-delete" title="Xóa">-->
+<!--        <i class="fas fa-trash-alt"></i>-->
+<!--    </button>-->
                 </td>
             </tr>
         `);
@@ -2033,21 +2033,21 @@
 
 
                 // 🟥 XÓA SPCT
-                $(document).on('click', '.btn-delete', async function () {
-                    const id = $(this).closest('tr').data('id');
-                    if (!id) return;
-                    if (!confirm('⚠️ Bạn có chắc muốn xóa sản phẩm chi tiết này không?')) return;
-
-                    try {
-                        await axios.delete(API.SPCT_DELETE(id));
-                        if (selectedId === id) clearUploadState();
-                        alert('🗑️ Xóa thành công!');
-                        await loadSPCTFiltered();
-                    } catch (err) {
-                        console.error('❌ Lỗi khi xóa SPCT:', err);
-                        alert('❌ Không thể xóa sản phẩm chi tiết này (có thể đang được tham chiếu).');
-                    }
-                });
+                // $(document).on('click', '.btn-delete', async function () {
+                //     const id = $(this).closest('tr').data('id');
+                //     if (!id) return;
+                //     if (!confirm('⚠️ Bạn có chắc muốn xóa sản phẩm chi tiết này không?')) return;
+                //
+                //     try {
+                //         await axios.delete(API.SPCT_DELETE(id));
+                //         if (selectedId === id) clearUploadState();
+                //         alert('🗑️ Xóa thành công!');
+                //         await loadSPCTFiltered();
+                //     } catch (err) {
+                //         console.error('❌ Lỗi khi xóa SPCT:', err);
+                //         alert('❌ Không thể xóa sản phẩm chi tiết này (có thể đang được tham chiếu).');
+                //     }
+                // });
 
 
                 // 🟨 XEM CHI TIẾT / CHỌN DÒNG

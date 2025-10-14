@@ -552,11 +552,6 @@
     <button class="btn btn-sm ${isActive ? 'btn-warning' : 'btn-success'} btn-toggle" data-id="${sp.id}" title="${isActive ? 'Ngừng kinh doanh' : 'Khôi phục kinh doanh'}">
         <i class="fas ${isActive ? 'fa-ban' : 'fa-undo'}"></i>
     </button>
-
-    <!-- 🗑 Nút xóa -->
-    <button class="btn btn-sm btn-danger btn-delete" data-id="${sp.id}" title="Xóa sản phẩm">
-        <i class="fas fa-trash-alt"></i>
-    </button>
 </td>
 
                 </tr>
@@ -644,26 +639,26 @@
                 });
 
                 // --- XÓA SẢN PHẨM ---
-                $(document).on('click', '.btn-delete', async function () {
-                    const id = $(this).data('id');
-                    if (!id) return;
-
-                    const confirmMsg = '⚠️ Bạn có chắc chắn muốn xóa sản phẩm này không?';
-                    if (!confirm(confirmMsg)) return;
-
-                    try {
-                        await axios.delete(`/api/san-pham/delete/${id}`);
-                        alert('🗑️ Đã xóa sản phẩm thành công!');
-                        loadProducts(); // ✅ Reload lại danh sách
-                    } catch (err) {
-                        console.error('❌ Lỗi khi xóa sản phẩm:', err);
-                        if (err.response && err.response.status === 409) {
-                            alert('❌ Không thể xóa sản phẩm vì đang có dữ liệu liên quan (ví dụ sản phẩm chi tiết, đơn hàng, ...).');
-                        } else {
-                            alert('❌ Xóa sản phẩm thất bại! Vui lòng thử lại.');
-                        }
-                    }
-                });
+                // $(document).on('click', '.btn-delete', async function () {
+                //     const id = $(this).data('id');
+                //     if (!id) return;
+                //
+                //     const confirmMsg = '⚠️ Bạn có chắc chắn muốn xóa sản phẩm này không?';
+                //     if (!confirm(confirmMsg)) return;
+                //
+                //     try {
+                //         await axios.delete(`/api/san-pham/delete/${id}`);
+                //         alert('🗑️ Đã xóa sản phẩm thành công!');
+                //         loadProducts(); // ✅ Reload lại danh sách
+                //     } catch (err) {
+                //         console.error('❌ Lỗi khi xóa sản phẩm:', err);
+                //         if (err.response && err.response.status === 409) {
+                //             alert('❌ Không thể xóa sản phẩm vì đang có dữ liệu liên quan (ví dụ sản phẩm chi tiết, đơn hàng, ...).');
+                //         } else {
+                //             alert('❌ Xóa sản phẩm thất bại! Vui lòng thử lại.');
+                //         }
+                //     }
+                // });
 
 
                 // --- THÊM SẢN PHẨM ---
