@@ -42,12 +42,12 @@ public class SanPhamEntity {
     private DanhMucEntity danhMuc;
 
     @ManyToOne
-    @JoinColumn(name = "chat_lieu_de_id")
-    private ChatLieuDeEntity chatLieuDe;
+    @JoinColumn(name = "de_giay_id")
+    private DeGiayEntity deGiay;
 
     @ManyToOne
-    @JoinColumn(name = "chat_lieu_vai_id")
-    private ChatLieuVaiEntity chatLieuVai;
+    @JoinColumn(name = "chat_lieu_id")
+    private ChatLieuEntity chatLieu;
 
     @ManyToOne
     @JoinColumn(name = "xuat_xu_id")

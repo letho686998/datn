@@ -38,14 +38,14 @@ public class AdminController {
         return new ModelAndView("admin/adminWeb/thuonghieu");
     }
     // Trang quản lý chất liệu đế
-    @GetMapping("/chat-lieu-de")
-    public ModelAndView chatlieude() {
-        return new ModelAndView("admin/adminWeb/chatlieude");
+    @GetMapping("/de-giay")
+    public ModelAndView degiay() {
+        return new ModelAndView("admin/adminWeb/degiay");
     }
     // Trang quản lý chất liệu vải
-    @GetMapping("/chat-lieu-vai")
-    public ModelAndView chatlieuvai() {
-        return new ModelAndView("admin/adminWeb/chatlieuvai");
+    @GetMapping("/chat-lieu")
+    public ModelAndView chatlieu() {
+        return new ModelAndView("admin/adminWeb/chatlieu");
     }
     // Trang quản lý chất màu sắc
     @GetMapping("/mau-sac")
@@ -61,5 +61,8 @@ public class AdminController {
     public ModelAndView xuatxu() {
         return new ModelAndView("admin/adminWeb/xuatxu");
     }
-
+    @GetMapping("/san-pham/them-san-pham")
+    public ModelAndView themsanpham() {
+        return new ModelAndView("admin/adminWeb/themsanpham");
+    }
 }

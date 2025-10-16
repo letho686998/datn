@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layout/Layout}">
+
+<head>
+    <title layout:title="Thêm sản phẩm"></title>
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            background-color: #f4f6f9;
+            overflow: hidden;
+            /* ngăn cuộn toàn trang */
+        }
+
+        .page-content-section {
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            /* ✅ chỉ vùng nội dung cuộn */
+            padding: 10px 15px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            background: #fff;
+        }
+
+        .card-header {
+            background: #001f3f;
+            color: #fff;
+            padding: 8px 15px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .card-header h6 {
+            font-weight: 600;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .form-control,
+        .dropdown-input {
+            height: 36px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-input {
+            background: #fff;
+            cursor: pointer;
+        }
+
+        /* 🔹 Hàng chứa ô input và nút + */
+        .input-with-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 🔹 Nút dấu cộng – hình vuông, nằm ngoài bên phải */
+        .btn-add-icon {
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid #007bff;
+            background: #f0f8ff;
+            color: #007bff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-icon:hover {
+            background: #007bff;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Hai khung trên cùng chia đôi */
+        .top-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .top-row .card {
+            flex: 1;
+        }
+
+        /* Bảng chi tiết sản phẩm */
+
+        table th {
+            background: #f8f9fa;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        table td {
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .table th:nth-child(1) {
+            width: 6%;
+        }
+
+        .table th:nth-child(2) {
+            width: 28%;
+        }
+
+        .table th:nth-child(3) {
+            width: 14%;
+        }
+
+        .table th:nth-child(4) {
+            width: 14%;
+        }
+
+        .table th:nth-child(5) {
+            width: 14%;
+        }
+
+        .table th:nth-child(6) {
+            width: 24%;
+        }
+
+        .save-container {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            padding: 6px 14px;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.25);
+        }
+
+        /* ⭐️ Bố cục dọc: khoảng cách giữa các section = 15px, tuyệt đối, không collapse */
+        .section-stack {
+            display: grid;
+            row-gap: 16px;
+            /* chỉ số bạn muốn = đúng bằng gap giữa 2 card */
+        }
+
+        /* Giữ gap ngang giữa 2 card, bỏ mọi margin dọc để không cộng dồn */
+        .top-row {
+            display: flex;
+            gap: 15px;
+            margin: 0 !important;
+            /* xoá margin dưới */
+            padding: 0 !important;
+            /* bỏ padding dưới đã thêm trước đó */
+        }
+
+        /* Đảm bảo các card bên trong không có margin “lỡ tay” nào */
+        .top-row>.card {
+            margin: 0 !important;
+        }
+
+        /* Bảng 3: KHÔNG margin-top; khoảng cách do .section-stack quản */
+        .table-container {
+            margin: 0 !important;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            padding: 10px 15px 50px;
+            position: relative;
+        }
+
+        /* ===============================
+   🔹 DROPDOWN CHUNG – CÂN ĐỐI ĐẸP MẮT
+   =============================== */
+        .dropdown-list {
+            display: none;
+            position: absolute;
+            top: 38px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #d0d4da;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            overflow-y: hidden;
+            z-index: 3000;
+            padding: 4px 0;
+            /*transition: all 0.2s ease;*/
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.2s ease, transform 0.25s ease;
+        }
+
+        .dropdown-list.show {
+            display: block !important;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeSlideDown 0.25s ease forwards;
+        }
+
+        /* 🌿 Mục dropdown */
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #333;
+            transition: all 0.15s ease;
+        }
+
+        /* 🟦 Biểu tượng checkbox / tick */
+        .dropdown-item i {
+            font-size: 0.9rem;
+            color: #888;
+            min-width: 16px;
+            text-align: center;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* 🟩 Hiệu ứng hover mượt */
+        .dropdown-item:hover {
+            background: #f1f7ff;
+            color: #001f3f;
+        }
+
+        /* 🟢 Khi được chọn */
+        .dropdown-item.selected {
+            background: #e6f0ff;
+            color: #001f3f;
+            font-weight: 600;
+        }
+
+        .dropdown-item.selected i {
+            color: #007bff;
+            animation: tickPop 0.25s ease forwards;
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Khi bỏ chọn thì thu nhỏ mượt */
+        .dropdown-item:not(.selected) i {
+            transform: scale(0.9);
+            opacity: 0.7;
+        }
+
+        /* ✨ Dòng “Thêm mới” */
+        .dropdown-item.add-new {
+            font-style: italic;
+            color: #007bff;
+        }
+
+        .dropdown-item.add-new:hover {
+            background: #e8f0ff;
+            color: #0056b3;
+        }
+
+        /* Giới hạn chiều cao khi nhiều mục */
+        .dropdown-list.scrollable {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        /* Cuộn thanh mảnh, tinh tế */
+        .dropdown-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(0, 0, 0, 0.25);
+        }
+
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Keyframes cho hiệu ứng tick xuất hiện */
+        @keyframes tickPop {
+            0% {
+                transform: scale(0.4);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+
+        /* 🔹 Popup chọn màu sắc dạng grid */
+        /* Popup chọn màu sắc dạng grid */
+        .color-popup {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            width: 100%;
+            min-width: 240px;
+            height: auto;
+            overflow: hidden;
+            /* quan trọng: ẩn tooltip khi chưa hover */
+            z-index: 3000;
+            transition: all 0.25s ease;
+            animation: fadeIn 0.15s ease-in-out;
+        }
+
+        /* Khi hiển thị */
+        .color-popup.show {
+            display: flex;
+        }
+
+        /* Khi hover màu: popup mở cao nhẹ & nổi lên */
+        .color-popup.expanded {
+            padding-bottom: 28px;
+            /* chừa chỗ cho tooltip */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            overflow: visible;
+            /* cho phép tooltip hiển thị */
+        }
+
+        /* Ô màu nhỏ */
+        .color-item {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1.5px #ccc;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        /* Hover: dùng màu chủ đạo xanh than */
+        .color-item:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px #001f3f;
+        }
+
+        /* Khi được chọn */
+        .color-item.selected {
+            box-shadow: 0 0 0 3px #001f3f;
+            transform: scale(1.1);
+        }
+
+        /* Tooltip hiển thị tên màu */
+        .color-item::after {
+            content: attr(title);
+            position: absolute;
+            bottom: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #001f3f;
+            color: #fff;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+
+        /* Hiện tooltip khi hover */
+        .color-item:hover::after {
+            opacity: 1;
+        }
+
+
+
+        /* Hiệu ứng fade popup */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        #mauSacPopup {
+            top: calc(100% + 6px);
+            /* cách input một đoạn nhỏ */
+        }
+
+        /* 🔹 Popup chọn kích cỡ dạng grid */
+        .size-popup {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            width: 100%;
+            min-width: 240px;
+            height: auto;
+            overflow: hidden;
+            z-index: 3000;
+            transition: all 0.25s ease;
+            animation: fadeIn 0.15s ease-in-out;
+        }
+
+        /* Khi hiển thị */
+        .size-popup.show {
+            display: flex;
+        }
+
+        /* Khi hover: mở cao hơn nhẹ */
+        .size-popup.expanded {
+            padding-bottom: 12px;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            overflow: visible;
+        }
+
+        /* Ô kích cỡ vuông */
+        .size-item {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1.5px solid #ccc;
+            background: #f9fafc;
+            color: #001f3f;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Hover */
+        .size-item:hover {
+            transform: scale(1.12);
+            background: #e9f1ff;
+            border-color: #001f3f;
+        }
+
+        /* Khi chọn */
+        .size-item.selected {
+            background: #001f3f;
+            color: #fff;
+            transform: scale(1.08);
+            border-color: #001f3f;
+        }
+
+        /* 🔹 Nền mờ popup */
+        .quick-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 1055;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Khi mở popup */
+        .quick-modal.show {
+            display: flex;
+        }
+
+        /* Nội dung popup */
+        .quick-modal-content {
+            background: #fff;
+            border-radius: 14px;
+            width: min(600px, 90vw);
+            aspect-ratio: 1.618 / 1;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            padding: 20px 24px 65px;
+            position: relative;
+            animation: zoomIn 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .quick-modal-content .modal-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-align: center;
+            color: #001f3f;
+            font-size: 1.05rem;
+        }
+
+        .quick-modal-content .modal-footer {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+        }
+
+        /* 🔽 Dropdown trạng thái trong popup */
+        /* 🔽 Dropdown trạng thái trong popup thêm nhanh */
+        #attrStatusList {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            /*z-index: 9999;*/
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            overflow: visible !important;
+            z-index: 99999 !important;
+        }
+
+        #attrStatusList.show {
+            display: block !important; /* ✅ cần để ghi đè display:none */
+            opacity: 1 !important;;
+            transform: translateY(0) !important;;
+            /*display: block !important;*/
+            /*opacity: 1 !important;*/
+            /*transform: translateY(0) !important;*/
+        }
+
+        /* ✅ FIX dropdown trạng thái không hiển thị trong popup */
+        #quickAddModal .dropdown {
+            overflow: visible !important; /* Cho phép list tràn ra ngoài khung */
+            position: relative !important; /* Giúp list định vị chính xác */
+        }
+
+        #quickAddModal #attrStatusList {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 99999 !important; /* luôn nổi trên mọi thứ */
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        #quickAddModal #attrStatusList.show {
+            display: block !important;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+
+
+    </style>
+</head>
+
+<body>
+    <section layout:fragment="content" class="page-content-section">
+        <div class="section-stack">
+            <div class="top-row">
+                <!-- 🟩 BẢNG 1: THÔNG TIN CHI TIẾT -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-info-circle"></i> Thông tin chi tiết</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Tên sản phẩm</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="tenSanPhamInput"
+                                        placeholder="Nhập hoặc chọn tên sản phẩm...">
+                                    <div class="dropdown-list" id="tenSanPhamList"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Thương hiệu</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="thuongHieuInput"
+                                        placeholder="Chọn thương hiệu" readonly>
+                                    <button class="btn-add-icon" id="btn-add-thuongHieu"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- 🔽 Thêm dropdown-list tương ứng -->
+                                    <div class="dropdown-list" id="thuongHieuList"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Danh mục</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="danhMucInput"
+                                        placeholder="Chọn danh mục" readonly>
+                                    <button class="btn-add-icon" id="btn-add-danhMuc"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- 🔽 Thêm dropdown-list tương ứng -->
+                                    <div class="dropdown-list" id="danhMucList"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Chất liệu</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="chatLieuInput"
+                                        placeholder="Chọn chất liệu" readonly>
+                                    <button class="btn-add-icon" id="btn-add-chatLieu"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- 🔽 Thêm dropdown-list tương ứng -->
+                                    <div class="dropdown-list" id="chatLieuList"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Đế giày</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="deGiayInput"
+                                        placeholder="Chọn đế giày" readonly>
+                                    <button class="btn-add-icon" id="btn-add-deGiay"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- 🔽 Thêm dropdown-list tương ứng -->
+                                    <div class="dropdown-list" id="deGiayList"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Giới tính</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="gioiTinhInput"
+                                        placeholder="Chọn giới tính" readonly>
+                                    <div class="dropdown-list" id="gioiTinhList">
+                                        <div class="dropdown-item" data-id="1"><i class="far fa-square me-2"></i> Nam
+                                        </div>
+                                        <div class="dropdown-item" data-id="2"><i class="far fa-square me-2"></i> Nữ
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-6">
+                                <label class="form-label">Trạng thái</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="trangThaiInput"
+                                        placeholder="Chọn trạng thái" readonly>
+
+                                    <div class="dropdown-list" id="trangThaiList">
+                                        <div class="dropdown-item" data-id="1">Đang kinh doanh</div>
+                                        <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-12">
+                                <label class="form-label">Mô tả</label>
+                                <textarea class="form-control" id="moTa" rows="3"
+                                    placeholder="Nhập mô tả sản phẩm..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🟦 BẢNG 2: BIẾN THỂ -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-random"></i> Biến thể</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Màu sắc</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="mauSacInput"
+                                        placeholder="Chọn màu sắc" readonly>
+                                    <button class="btn-add-icon" id="btn-add-mauSac"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- ✅ Popup màu dạng grid -->
+                                    <div class="color-popup" id="mauSacPopup"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Kích cỡ</label>
+                                <div class="input-with-btn position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="kichCoInput"
+                                        placeholder="Chọn kích cỡ" readonly>
+                                    <button class="btn-add-icon" id="btn-add-kichCo"><i
+                                            class="fas fa-plus"></i></button>
+                                    <!-- ✅ Popup kích cỡ dạng grid -->
+                                    <div class="size-popup" id="kichCoPopup"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🟨 BẢNG 3: DANH SÁCH CHI TIẾT SẢN PHẨM -->
+            <div class="table-container">
+                <h6 class="fw-semibold mb-2"><i class="fas fa-list"></i> Danh sách chi tiết sản phẩm</h6>
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng tồn</th>
+                            <th>Giá bán</th>
+                            <th>Thao tác</th>
+                            <th>Ảnh sản phẩm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-variants">
+                        <tr>
+                            <td colspan="6" class="text-muted">Chưa có dữ liệu</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="save-container">
+                    <button class="btn btn-success btn-sm px-3" id="btn-save-product">
+                        <i class="fas fa-save"></i> Lưu sản phẩm
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 🪟 POPUP THÊM NHANH THUỘC TÍNH -->
+        <div id="quickAddModal" class="quick-modal">
+            <div class="quick-modal-content">
+                <h5 id="quickModalTitle" class="modal-title">Thêm mới</h5>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên <span id="attrNameLabel">Thuộc tính</span></label>
+                        <input type="text" class="form-control" id="attrNameInput" placeholder="Nhập tên...">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <div class="dropdown position-relative" style="overflow: visible;">
+                            <input type="text" class="form-control dropdown-input" id="attrStatusInput"
+                                   placeholder="Chọn trạng thái" readonly>
+                            <div class="dropdown-list" id="attrStatusList">
+                                <div class="dropdown-item" data-id="1">Đang hoạt động</div>
+                                <div class="dropdown-item" data-id="0">Ngừng hoạt động</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-success btn-sm px-3" id="btnSaveAttr">
+                        <i class="fas fa-save"></i> Lưu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <div layout:fragment="scripts">
+        <script>
+            // --- LOAD DROPDOWN DATA ---
+            async function loadDropdownData() {
+                try {
+                    const [thuongHieuRes, danhMucRes, chatLieuRes, deGiayRes, mauSacRes, kichCoRes] = await Promise.all([
+                        axios.get('/api/thuong-hieu/getAll'),
+                        axios.get('/api/danh-muc/getAll'),
+                        axios.get('/api/chat-lieu/getAll'),
+                        axios.get('/api/de-giay/getAll'),
+                        axios.get('/api/mau-sac/getAll'),
+                        axios.get('/api/kich-co/getAll')
+                    ]);
+                    const mapData = (data, field, listId) => {
+                        const $list = $(`#${listId}`);
+                        $list.empty();
+                        data.forEach(item => {
+                            $list.append(`
+                    <div class="dropdown-item" data-id="${item.id}">
+                        <i class="far fa-square me-2"></i> ${item[field]}
+                    </div>
+                `);
+                        });
+                    };
+
+                    mapData(thuongHieuRes.data, 'tenThuongHieu', 'thuongHieuList');
+                    mapData(danhMucRes.data, 'tenDanhMuc', 'danhMucList');
+                    mapData(chatLieuRes.data, 'tenChatLieu', 'chatLieuList');
+                    mapData(deGiayRes.data, 'tenDeGiay', 'deGiayList');
+                    renderColorPopup(mauSacRes.data); // 🔹 gọi sau khi load dữ liệu màu
+                    renderSizePopup(kichCoRes.data);
+
+                } catch (err) {
+                    console.error('❌ Lỗi load dropdown:', err);
+                }
+            }
+
+            // --- MULTI SELECT DROPDOWN LOGIC ---
+            $(document).on('click', '.dropdown-input', function () {
+                const id = $(this).attr('id');
+                // 🔹 Bỏ qua Trạng thái & Giới tính (đã có xử lý riêng)
+                // 🔹 Bỏ qua các dropdown đặc biệt
+                if (id === 'trangThaiInput' || id === 'gioiTinhInput' || id === 'attrStatusInput') return;
+
+                const listId = '#' + id.replace('Input', 'List');
+                $('.dropdown-list').not(listId).removeClass('show');
+                $(listId).toggleClass('show');
+                adjustDropdownHeight($(listId));  // với listId tương ứng
+
+            });
+
+            function renderColorPopup(data) {
+                const $popup = $('#mauSacPopup');
+                $popup.empty();
+                data.forEach(item => {
+                    $popup.append(`
+            <div class="color-item"
+                 data-id="${item.id}"
+                 title="${item.tenMauSac}"
+                 style="background-color: ${item.maMau};">
+            </div>
+        `);
+                });
+            }
+
+            // 🔹 Khi hover vào một ô màu, mở cao popup
+            $(document).on('mouseenter', '.color-item', function () {
+                $('#mauSacPopup').addClass('expanded');
+            });
+
+            // 🔹 Khi rời chuột khỏi ô màu, thu popup lại
+            $(document).on('mouseleave', '.color-item', function () {
+                $('#mauSacPopup').removeClass('expanded');
+            });
+
+            function renderSizePopup(data) {
+                const $popup = $('#kichCoPopup');
+                $popup.empty();
+                data.forEach(item => {
+                    $popup.append(`
+            <div class="size-item"
+                 data-id="${item.id}"
+                 title="${item.tenKichCo}">
+                 ${item.tenKichCo}
+            </div>
+        `);
+                });
+            }
+
+            // Mở / đóng popup kích cỡ
+            $(document).on('click', '#kichCoInput', function (e) {
+                e.stopPropagation();
+                $('.size-popup').not('#kichCoPopup').removeClass('show');
+                $('#kichCoPopup').toggleClass('show');
+            });
+
+            // Chọn kích cỡ
+            $(document).on('click', '.size-item', function (e) {
+                e.stopPropagation();
+                const $item = $(this);
+                $item.toggleClass('selected');
+
+                // lấy các kích cỡ đã chọn
+                const selectedNames = [];
+                const selectedIds = [];
+
+                $('#kichCoPopup .size-item.selected').each(function () {
+                    selectedNames.push($(this).text().trim());
+                    selectedIds.push($(this).data('id'));
+                });
+
+                // cập nhật input hiển thị
+                $('#kichCoInput').val(selectedNames.join(', ')).data('ids', selectedIds);
+            });
+
+            // Ẩn popup khi click ra ngoài
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#kichCoPopup, #kichCoInput').length) {
+                    $('#kichCoPopup').removeClass('show');
+                }
+            });
+
+
+            // --- Giới hạn số mục hiển thị (nếu > 5 thì cho cuộn) ---
+            function adjustDropdownHeight($list) {
+                const itemCount = $list.find('.dropdown-item').length;
+                if (itemCount > 5) {
+                    $list.css({
+                        'max-height': '180px',
+                        'overflow-y': 'auto'
+                    });
+                } else {
+                    $list.css({
+                        'max-height': 'none',
+                        'overflow-y': 'hidden'
+                    });
+                }
+            }
+
+
+            // ✅ Cho phép chọn nhiều mục
+            $(document).on('click', '.dropdown-item', function (e) {
+
+                // 🔹 Bỏ qua các list cố định: Giới tính và Trạng thái
+                const parentId = $(this).parent().attr('id');
+                if (parentId === 'gioiTinhList' || parentId === 'trangThaiList') return;
+                e.stopPropagation();
+                const $item = $(this);
+                const $icon = $item.find('i');
+                const $list = $item.parent();
+                const inputId = '#' + $list.attr('id').replace('List', 'Input');
+
+                // toggle chọn/bỏ chọn
+                if ($item.hasClass('selected')) {
+                    $item.removeClass('selected');
+                    $icon.removeClass('fa-check-square text-primary').addClass('fa-square');
+                } else {
+                    $item.addClass('selected');
+                    $icon.removeClass('fa-square').addClass('fa-check-square text-primary');
+                }
+
+                // lấy danh sách đã chọn
+                const selected = [];
+                const selectedIds = [];
+                $list.find('.dropdown-item.selected').each(function () {
+                    selected.push($(this).text().trim());
+                    selectedIds.push($(this).data('id'));
+                });
+
+                // cập nhật input hiển thị
+                $(inputId).val(selected.join(', ')).data('ids', selectedIds);
+            });
+
+            // Mở / đóng popup màu
+            $(document).on('click', '#mauSacInput', function (e) {
+                e.stopPropagation();
+                $('.color-popup').not('#mauSacPopup').removeClass('show');
+                $('#mauSacPopup').toggleClass('show');
+            });
+
+            // Chọn màu
+            $(document).on('click', '.color-item', function (e) {
+                e.stopPropagation();
+                const $item = $(this);
+                $item.toggleClass('selected');
+
+                // lấy các màu đã chọn
+                const selectedNames = [];
+                const selectedIds = [];
+                const selectedColors = [];
+
+                $('#mauSacPopup .color-item.selected').each(function () {
+                    selectedNames.push($(this).attr('title'));
+                    selectedIds.push($(this).data('id'));
+                    selectedColors.push($(this).css('background-color'));
+                });
+
+                // cập nhật input hiển thị (tên màu)
+                $('#mauSacInput').val(selectedNames.join(', ')).data('ids', selectedIds);
+            });
+
+            // Ẩn popup khi click ra ngoài
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#mauSacPopup, #mauSacInput').length) {
+                    $('#mauSacPopup').removeClass('show');
+                }
+            });
+
+
+            // --- SINGLE SELECT (chỉ dành cho Trạng thái) ---
+            $(document).on('click', '#trangThaiInput', function () {
+                $('.dropdown-list').not('#trangThaiList').removeClass('show');
+                $('#trangThaiList').toggleClass('show');
+                adjustDropdownHeight($(listId));  // với listId tương ứng
+            });
+
+            $(document).on('click', '#trangThaiList .dropdown-item', function (e) {
+                e.stopPropagation();
+
+                const $item = $(this);
+                const $list = $item.parent();
+                const $input = $('#trangThaiInput');
+
+                // bỏ chọn tất cả
+                $list.find('.dropdown-item').removeClass('selected');
+                $item.addClass('selected');
+
+                // cập nhật input hiển thị
+                $input.val($item.text().trim()).data('id', $item.data('id'));
+
+                // đóng list
+                $list.removeClass('show');
+            });
+
+            // --- MULTI SELECT GIỚI TÍNH ---
+            $(document).on('click', '#gioiTinhInput', function () {
+                $('.dropdown-list').not('#gioiTinhList').removeClass('show');
+                $('#gioiTinhList').toggleClass('show');
+                adjustDropdownHeight($(listId));  // với listId tương ứng
+            });
+
+            $(document).on('click', '#gioiTinhList .dropdown-item', function (e) {
+                e.stopPropagation();
+
+                const $item = $(this);
+                const $icon = $item.find('i');
+                const $list = $item.parent();
+                const $input = $('#gioiTinhInput');
+
+                // toggle chọn/bỏ chọn
+                if ($item.hasClass('selected')) {
+                    $item.removeClass('selected');
+                    $icon.removeClass('fa-check-square text-primary').addClass('fa-square');
+                } else {
+                    $item.addClass('selected');
+                    $icon.removeClass('fa-square').addClass('fa-check-square text-primary');
+                }
+
+                // cập nhật input hiển thị
+                const selected = [];
+                const selectedIds = [];
+                $list.find('.dropdown-item.selected').each(function () {
+                    selected.push($(this).text().trim());
+                    selectedIds.push($(this).data('id'));
+                });
+
+                $input.val(selected.join(', ')).data('ids', selectedIds);
+            });
+
+            // --- SINGLE SELECT + SEARCHABLE cho TÊN SẢN PHẨM ---
+            async function loadTenSanPhamList() {
+                try {
+                    const res = await axios.get('/api/san-pham/getAll'); // 📦 API lấy danh sách sản phẩm
+                    window.tenSanPhamData = res.data; // lưu toàn cục
+                    renderTenSanPhamList(res.data);
+                } catch (err) {
+                    console.error('❌ Lỗi load sản phẩm:', err);
+                }
+            }
+
+            // render danh sách sản phẩm
+            function renderTenSanPhamList(list, keyword = '') {
+                const $list = $('#tenSanPhamList');
+                $list.empty();
+                let filtered = list;
+
+                if (keyword.trim() !== '') {
+                    filtered = list.filter(sp => sp.tenSanPham.toLowerCase().includes(keyword.toLowerCase()));
+                }
+
+                if (filtered.length === 0 && keyword.trim() !== '') {
+                    $list.append(`
+            <div class="dropdown-item add-new" data-id="null">
+                ➕ Thêm sản phẩm mới: <strong>${keyword}</strong>
+            </div>
+        `);
+                } else {
+                    filtered.forEach(sp => {
+                        $list.append(`<div class="dropdown-item" data-id="${sp.id}">${sp.tenSanPham}</div>`);
+                    });
+                }
+            }
+
+            // mở danh sách khi click
+            $(document).on('focus click', '#tenSanPhamInput', function () {
+                $('.dropdown-list').not('#tenSanPhamList').removeClass('show');
+                const $list = $('#tenSanPhamList');
+                $list.addClass('show');
+                adjustDropdownHeight($list); // dùng lại hàm cũ
+            });
+
+            // khi nhập -> lọc danh sách
+            $(document).on('input', '#tenSanPhamInput', function () {
+                const keyword = $(this).val();
+                renderTenSanPhamList(window.tenSanPhamData || [], keyword);
+            });
+
+            // chọn sản phẩm hoặc thêm mới
+            $(document).on('click', '#tenSanPhamList .dropdown-item', function (e) {
+                e.stopPropagation();
+                const $item = $(this);
+                const id = $item.data('id');
+                const name = $item.text().replace('➕ Thêm sản phẩm mới: ', '').trim();
+
+                $('#tenSanPhamInput').val(name).data('id', id);
+                $('#tenSanPhamList').removeClass('show');
+            });
+
+            // Ẩn dropdown khi click ra ngoài
+            $(document).click(function (e) {
+                if (!$(e.target).closest('.dropdown-input, .dropdown-list').length)
+                    $('.dropdown-list').removeClass('show');
+            });
+
+            $(document).ready(function () {
+                let currentAttrType = null; // lưu loại thuộc tính hiện tại
+
+                // 🎯 Mở popup thêm nhanh
+                $(document).on('click', '.btn-add-icon', function (e) {
+                    e.preventDefault();
+                    const id = $(this).attr('id');
+                    const attr = id.replace('btn-add-', '');
+                    currentAttrType = attr; // ✅ lưu loại đang thêm
+
+                    const labelMap = {
+                        'thuongHieu': 'thương hiệu',
+                        'danhMuc': 'danh mục',
+                        'chatLieu': 'chất liệu',
+                        'deGiay': 'đế giày',
+                        'mauSac': 'màu sắc',
+                        'kichCo': 'kích cỡ'
+                    };
+
+                    $('#quickModalTitle').text('Thêm ' + (labelMap[attr] || 'mới'));
+                    $('#attrNameLabel').text(labelMap[attr] || 'thuộc tính');
+                    $('#attrNameInput').val('');
+                    $('#attrStatusInput').val('').data('id', null);
+                    $('#attrStatusList .dropdown-item').removeClass('selected'); // ✅ reset trạng thái chọn
+                    $('#quickAddModal').addClass('show').hide().fadeIn(150);
+                });
+
+                // 💾 Xử lý khi nhấn nút Lưu
+                $(document).on('click', '#btnSaveAttr', async function () {
+                    const name = $('#attrNameInput').val().trim();
+                    const statusText = $('#attrStatusInput').val().trim();
+                    const status = statusText === 'Đang hoạt động' ? 1 : 0;
+
+                    if (!currentAttrType) {
+                        alert('Không xác định được loại thuộc tính.');
+                        return;
+                    }
+
+                    if (!name) {
+                        alert('Vui lòng nhập tên thuộc tính.');
+                        return;
+                    }
+
+                    if (statusText === '') {
+                        alert('Vui lòng chọn trạng thái.');
+                        return;
+                    }
+
+                    // Xác định API tương ứng
+                    const apiMap = {
+                        'thuongHieu': '/api/thuong-hieu/add',
+                        'danhMuc': '/api/danh-muc/add',
+                        'chatLieu': '/api/chat-lieu/add',
+                        'deGiay': '/api/de-giay/add',
+                        'mauSac': '/api/mau-sac/add',
+                        'kichCo': '/api/kich-co/add'
+                    };
+
+                    const apiUrl = apiMap[currentAttrType];
+
+                    try {
+                        // const payload = {
+                        //     [`ten${capitalize(currentAttrType)}`]: name,
+                        //     trangThai: status
+                        // };
+                        const fieldMap = {
+                            'thuongHieu': 'tenThuongHieu',
+                            'danhMuc': 'tenDanhMuc',
+                            'chatLieu': 'tenChatLieu',
+                            'deGiay': 'tenDeGiay',
+                            'mauSac': 'tenMauSac',
+                            'kichCo': 'tenKichCo'
+                        };
+
+                        const payload = {
+                            [fieldMap[currentAttrType]]: name,
+                            trangThai: status
+                        };
+
+
+                        // Gửi request lưu
+                        await axios.post(apiUrl, payload);
+
+                        alert('✅ Đã lưu thành công!');
+                        $('#quickAddModal').fadeOut(150, function () {
+                            $(this).removeClass('show');
+                        });
+
+                        // Reload lại dropdown tương ứng
+                        loadDropdownData();
+
+                    } catch (err) {
+                        console.error('❌ Lỗi khi lưu thuộc tính:', err);
+                        alert('❌ Lỗi khi lưu, vui lòng thử lại.');
+                    }
+                });
+
+                // 🧩 Hàm viết hoa chữ cái đầu
+                // function capitalize(str) {
+                //     if (!str) return str;
+                //     return str.charAt(0).toUpperCase() + str.slice(1);
+                // }
+
+                // ❌ Đóng popup khi click nền mờ
+                $(document).on('click', '#quickAddModal', function (e) {
+                    if ($(e.target).is('#quickAddModal')) {
+                        $('#quickAddModal').fadeOut(150, function () {
+                            $(this).removeClass('show');
+                        });
+                    }
+                });
+
+                // ===== DROPDOWN TRẠNG THÁI (sửa mới, dùng class .show) =====
+                // ===== DROPDOWN TRẠNG THÁI TRONG POPUP =====
+                $(document).on('click', '#attrStatusInput', function (e) {
+                    e.stopPropagation();
+                    // console.log("Click trạng thái"); // ✅ debug
+                    // Ẩn tất cả list khác
+                    $('.dropdown-list').not('#attrStatusList').removeClass('show');
+                    // Toggle list trạng thái
+                    $('#attrStatusList').toggleClass('show');
+                });
+
+// Chọn 1 trạng thái -> tự đóng lại
+                $(document).on('click', '#attrStatusList .dropdown-item', function (e) {
+                    e.stopPropagation();
+                    const $item = $(this);
+                    $('#attrStatusList .dropdown-item').removeClass('selected');
+                    $item.addClass('selected');
+                    $('#attrStatusInput').val($item.text().trim()).data('id', $item.data('id'));
+                    $('#attrStatusList').removeClass('show'); // ✅ đóng lại
+                });
+
+// Click ra ngoài -> đóng dropdown
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('#attrStatusInput, #attrStatusList').length) {
+                        $('#attrStatusList').removeClass('show');
+                    }
+                });
+
+            });
+
+            $(document).ready(function () {
+                loadDropdownData();
+                loadTenSanPhamList(); // 🔹 load danh sách sản phẩm
+            });
+
+        </script>
+    </div>
+</body>
+
+</html>
