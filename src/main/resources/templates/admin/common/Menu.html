@@ -1,319 +1,404 @@
-<aside class="main-sidebar sidebar-dark-primary elevation-4" th:fragment="layout_menu">
+<aside class="main-sidebar" th:fragment="layout_menu">
     <div class="sidebar-shell">
-        <!-- Logo -->
-        <a href="/admin" class="brand-link text-center">
-            <!--        <img src="/dist/img/AdminLTELogo.png" alt="AdminLTE Logo"-->
-            <!--             class="brand-image img-circle elevation-3" style="opacity:.9">-->
-            <span class="brand-text font-weight-light">My Shop</span>
+
+        <!-- 🌟 LOGO -->
+        <a href="/admin" class="brand-link">
+            <img src="/img2/favor1.png" class="brand-image" alt="Logo">
+            <span class="brand-text">MyShop Admin</span>
         </a>
 
-        <!-- Sidebar -->
+        <!-- 🧭 MENU CHÍNH -->
         <div class="sidebar">
-            <nav class="mt-3">
-                <!-- GIỮ data-widget="treeview" để AdminLTE lo hiệu ứng -->
-                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" data-accordion="false"
-                    role="menu">
+            <nav>
+                <ul class="nav-main">
 
                     <!-- Trang chủ -->
-                    <li class="nav-item">
-                        <a href="/admin" class="nav-link">
-                            <i class="nav-icon fas fa-home"></i>
-                            <p>Trang chủ</p>
+                    <li>
+                        <a href="/admin" class="nav-item-link ripple">
+                            <i class="fas fa-home"></i>
+                            <span>Trang chủ</span>
                         </a>
                     </li>
 
                     <!-- Quản lý sản phẩm -->
-                    <li class="nav-item has-treeview">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-box"></i>
-                            <p>
-                                Quản lý sản phẩm
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-                        <ul class="nav nav-treeview">
-                            <li class="nav-item"><a href="/admin/san-pham" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Sản phẩm</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/chat-lieu-de" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Chất liệu đế</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/chat-lieu-vai" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Chất liệu vải</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/thuong-hieu" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Thương hiệu</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/mau-sac" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Màu sắc</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/kich-co" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Kích cỡ</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/danh-muc" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Danh mục</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/xuat-xu" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Xuất xứ</p>
-                                </a></li>
-                            <li class="nav-item"><a href="/admin/hinh-anh" class="nav-link"><i
-                                        class="far fa-square nav-icon"></i>
-                                    <p>Hình ảnh</p>
-                                </a></li>
+                    <li class="nav-group" data-group="san-pham">
+                        <div class="nav-item-link nav-group-toggle ripple">
+                            <i class="fas fa-box"></i>
+                            <span class="menu-text">Quản lý sản phẩm</span>
+<!--                            <i class="fas fa-chevron-down toggle-icon"></i>-->
+                        </div>
+
+                        <ul class="nav-sub">
+                            <li><a href="/admin/san-pham" class="ripple"><i class="far fa-circle"></i> Sản phẩm</a></li>
+                            <li><a href="/admin/thuong-hieu" class="ripple"><i class="far fa-circle"></i> Thương hiệu</a></li>
+                            <li><a href="/admin/mau-sac" class="ripple"><i class="far fa-circle"></i> Màu sắc</a></li>
+                            <li><a href="/admin/kich-co" class="ripple"><i class="far fa-circle"></i> Kích cỡ</a></li>
+                            <li><a href="/admin/danh-muc" class="ripple"><i class="far fa-circle"></i> Danh mục</a></li>
+                            <li><a href="/admin/xuat-xu" class="ripple"><i class="far fa-circle"></i> Xuất xứ</a></li>
+                            <li><a href="/admin/chat-lieu" class="ripple"><i class="far fa-circle"></i> Chất liệu</a></li>
+                            <li><a href="/admin/de-giay" class="ripple"><i class="far fa-circle"></i> Đế giày</a></li>
                         </ul>
                     </li>
 
                     <!-- Đơn hàng -->
-                    <li class="nav-item">
-                        <a href="/admin/don-hang" class="nav-link">
-                            <i class="nav-icon fas fa-shopping-cart"></i>
-                            <p>Đơn hàng</p>
+                    <li>
+                        <a href="/admin/don-hang" class="nav-item-link ripple">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Đơn hàng</span>
                         </a>
                     </li>
 
-                    <!--                &lt;!&ndash; Thoát &ndash;&gt;-->
-                    <!--                <li class="nav-item mt-2">-->
-                    <!--                    <a href="/logout" class="nav-link text-danger">-->
-                    <!--                        <i class="nav-icon fas fa-sign-out-alt"></i>-->
-                    <!--                        <p>Thoát</p>-->
-                    <!--                    </a>-->
-                    <!--                </li>-->
-
+                    <!-- Người dùng -->
+                    <li>
+                        <a href="/admin/nguoi-dung" class="nav-item-link ripple">
+                            <i class="fas fa-users"></i>
+                            <span>Người dùng</span>
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>
-        <!-- ===== FOOTER SIDEBAR ===== -->
-        <div class="sidebar-footer text-center">
-            <p class="mb-1">© 2025 My Shop</p>
-            <small>Phiên bản 1.0.0</small>
+
+        <!-- ⚙️ FOOTER -->
+        <div class="sidebar-footer">
+            © 2025 MyShop — <span class="text-primary">v1.0</span>
         </div>
     </div>
-    <!-- Chỉ giữ logic tô sáng theo URL, KHÔNG tự toggle menu -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const current = window.location.pathname;
-            document.querySelectorAll(".nav-link[href]").forEach(a => {
-                const href = a.getAttribute("href");
-                if (href && href !== "#" && href === current) {
-                    a.classList.add("active");
-                    const parent = a.closest(".has-treeview");
-                    if (parent) {
-                        parent.classList.add("menu-open");               // mở nhóm chứa item active
-                        const parentLink = parent.querySelector(":scope > a.nav-link");
-                        if (parentLink) parentLink.classList.add("active");
-                    }
-                }
-            });
-        });
-    </script>
 
+    <!-- ✨ CSS -->
     <style>
-        /* ===== KHUNG CỐ ĐỊNH (không nền/không đổ bóng) ===== */
+        /************************************************************
+         * 🌈 KHUNG CHUNG
+         ************************************************************/
         .main-sidebar {
+            width: 250px;
+            background: #fff;
+            border-right: 1px solid #e9ecef;
             position: fixed;
             top: 0;
             left: 0;
-            width: 250px;
             height: 100%;
             z-index: 1030;
-            overflow: hidden;
-            /* tránh lộ phần trượt */
-            background: transparent !important;
-            /* KHÔNG nền */
-            border: none !important;
-            /* KHÔNG viền */
-            box-shadow: none !important;
-            /* chặn elevation-4 */
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.04);
+            transition: all 0.35s ease;
         }
 
-        /* ===== VỎ DI CHUYỂN: brand + menu + footer + nền + viền ===== */
         .sidebar-shell {
             display: flex;
             flex-direction: column;
             height: 100%;
-            width: 250px;
-            /* đúng bề rộng */
-            background: #ffffff;
-            /* nền đi theo */
-            color: #000;
-            border-right: 1px solid #e5e7eb;
-            /* viền đi theo */
-            transform: translateX(0);
-            transition: transform 0.35s cubic-bezier(.4, 0, .2, 1);
-            will-change: transform;
         }
 
-        /* Thu gọn → kéo cả khối (ẩn luôn cả viền 1px) */
-        body.sidebar-collapsed .sidebar-shell {
-            transform: translateX(calc(-250px - 1px));
-            /* -250px - viền 1px */
-        }
-
-        /* ===== LOGO (BRAND) ===== */
+        /************************************************************
+         * 🌟 LOGO
+         ************************************************************/
         .brand-link {
-            background: #001f3f;
-            color: #ffffff !important;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 600;
-            font-size: 20px;
-            padding: 14px 0;
-            text-align: center;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            display: block;
-            width: 100%;
-            margin: 0;
-            border-top-right-radius: 0;
-            border-bottom-right-radius: 0;
-        }
-
-        /* ===== KHU VỰC MENU ===== */
-        .main-sidebar .sidebar {
-            background: #001f3f;
-            flex: 1 1 auto;
-            overflow-y: auto;
-            padding-bottom: 60px;
-        }
-
-        /* ===== HEADER & CONTENT ===== */
-        .main-header,
-        .content-wrapper {
-            margin-left: 250px;
-            transition: margin-left 0.35s cubic-bezier(.4, 0, .2, 1);
-        }
-
-        /* Khi thu gọn → full width (đè mọi rule của AdminLTE) */
-        body.sidebar-collapsed .main-header,
-        body.sidebar-collapsed .content-wrapper {
-            margin-left: 0 !important;
-        }
-
-        body.sidebar-collapsed.sidebar-mini .main-header,
-        body.sidebar-collapsed.sidebar-mini .content-wrapper {
-            margin-left: 0 !important;
-        }
-
-
-        /* ===== FOOTER SIDEBAR ===== */
-        .sidebar-footer {
-            flex-shrink: 0;
-            background: #001f3f;
-            border-top: 1px solid #e5e7eb;
-            text-align: center;
-            padding: 10px 0;
-            font-size: 13px;
-            color: #555;
-        }
-
-        .sidebar-footer p {
-            margin: 0;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f3f5;
+            text-decoration: none;
             color: #0d6efd;
-        }
-
-        .sidebar-footer small {
-            color: #6c757d;
-        }
-
-
-        /* ===== LINK CHUNG ===== */
-        .nav-link {
-            color: #FFFFFF !important;
-            border-radius: 6px;
-            transition: background 0.3s, color 0.3s;
-            font-weight: 500;
-        }
-
-        .nav-link:hover {
-            background: #e3f2fd;
-            /* xanh nhạt khi hover */
-            color: #FFFFFF !important;
-        }
-
-        .nav-link.active {
-            background: #cfe2ff;
-            /* xanh nhạt khi active */
-            color: #FFFFFF !important;
             font-weight: 600;
-        }
-
-        /* ===== MENU CON ===== */
-        .nav-treeview {
+            font-size: 18px;
             background: #ffffff;
-            /* nền trắng đồng bộ */
+            transition: background 0.3s ease;
+        }
+
+        .brand-link:hover {
+            background: #f8faff;
+        }
+
+        .brand-image {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(13,110,253,0.15);
+        }
+
+        /************************************************************
+         * 📦 MENU CHÍNH
+         ************************************************************/
+        .nav-main {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        /* ====== MENU ITEM CHUNG ====== */
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #495057;
+            text-decoration: none;
+            padding: 9px 18px; /* giảm 10 → 9 để chiều cao đều hơn */
             border-radius: 8px;
-            margin: 6px 14px;
-            /* cách đều 2 bên sidebar */
-            padding: 6px 0;
-            width: 205px !important;
-            /* cố định chiều rộng */
-            min-width: 205px !important;
-            max-width: 205px !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            /* đổ bóng nhẹ */
+            margin: 4px 12px; /* giảm khoảng cách dọc để các dòng gần hơn */
+            font-weight: 500;
+            font-size: 15px; /* tăng nhẹ cho chữ nhìn cân với icon */
+            transition: all 0.25s ease;
         }
 
-        .nav-treeview .nav-item {
-            margin: 2px 0;
+        /* Icon căn giữa và đều hơn */
+        .nav-item-link i {
+            width: 22px; /* đồng đều hơn */
+            font-size: 16px; /* icon to vừa đủ */
+            text-align: center;
+            color: #6c757d;
+            transition: color 0.25s ease, transform 0.25s ease;
         }
 
-        .nav-treeview .nav-link {
-            font-size: 14px;
-            color: #FFFFFF !important;
-            padding-left: 30px;
-            border-radius: 4px;
-            background: transparent;
+        /* ✅ Chữ hiển thị đầy đủ, không ... nữa */
+        .menu-text {
+            flex: 1;
+            overflow: visible !important;
+            white-space: nowrap !important;
+            flex-basis: auto;
+            min-width: 0;
+            line-height: 1.4;
         }
 
-        .nav-treeview .nav-link:hover {
-            background: #cfe2ff;
-            /* xanh nhạt khi hover */
-            color: #FFFFFF !important;
-        }
+        /* ✅ Đưa mũi tên sang phải, cách chữ một chút */
 
-        .nav-treeview .nav-link.active {
-            background: #cfe2ff;
-            /* xanh nhạt khi chọn */
-            color: #000000 !important;
-            font-weight: 600;
-        }
-
-        /* ===== ICON ===== */
-        .nav-icon {
-            color: #FFFFFF;
-            /* icon cùng màu với chữ */
-            margin-right: 10px;
-        }
-
-        .nav-link:hover .nav-icon,
-        .nav-link.active .nav-icon {
-            color: #FFFFFF;
-            /* giữ nguyên đen khi hover hoặc active */
-        }
-
-        .nav-treeview .nav-link i.nav-icon {
-            font-size: 13px;
-            color: #FFFFFF;
-            /* icon con cũng đen */
-        }
-
-
-        /* ===== CĂN CHỈNH ===== */
-        .nav-sidebar>.nav-item {
-            margin-bottom: 2px;
-        }
-
-        .nav-treeview .nav-link i.nav-icon {
-            font-size: 13px;
+        .nav-item-link:hover {
+            background: #f4f7ff;
             color: #0d6efd;
         }
+
+        /* 🌟 Khi link được chọn (active) */
+        .nav-item-link.active {
+            background: linear-gradient(90deg, #0d6efd, #007bff);
+            color: #fff !important;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+            transform: translateX(2px);
+            border-radius: 12px;
+        }
+
+        /* Icon của mục đang chọn */
+        .nav-item-link.active i {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .nav-item-link.active i {
+            color: #fff;
+        }
+
+        /************************************************************
+         * 🌿 MENU CON (với slide & fade)
+         ************************************************************/
+        /* 🌿 Thu gọn khoảng cách sau menu con để "Đơn hàng" sát lên */
+        .nav-sub {
+            list-style: none;
+            margin: 0; /* giảm margin-bottom từ 6px → 2px */
+            padding: 0;      /* giảm padding-bottom từ 8px → 4px */
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            opacity: 0;
+            max-height: 0;
+            transform: translateY(-10px);
+            transition: all 0.45s cubic-bezier(.25,.8,.25,1);
+        }
+
+        /* Khi hiển thị, vẫn giữ mượt */
+        .nav-sub.show {
+            opacity: 1;
+            max-height: 500px;
+            transform: translateY(0);
+            margin-bottom: 4px; /* Chỉ chừa chút khoảng cho thở */
+        }
+
+        .nav-sub li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 24px;
+            font-size: 14px;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 🌿 Mục con đang chọn (trong nav-sub) - phiên bản nổi bật hơn */
+        .nav-sub li a.active {
+            background: linear-gradient(90deg, #cfe2ff 0%, #d7e8ff 60%, #e9f1ff 100%);
+            color: #0b5ed7;
+            font-weight: 600;
+            box-shadow:
+                    inset 4px 0 0 #0d6efd,              /* Viền xanh đậm bên trái */
+                    0 0 8px rgba(13, 110, 253, 0.25);  /* Ánh sáng nhẹ xung quanh */
+            border-radius: 10px;
+            transform: translateX(2px);
+            transition: all 0.3s ease;
+        }
+
+        /* Khi hover vào mục đang active, tăng hiệu ứng ánh sáng */
+        .nav-sub li a.active:hover {
+            background: linear-gradient(90deg, #c5dcff 0%, #d5e6ff 70%, #eef5ff 100%);
+            box-shadow:
+                    inset 4px 0 0 #0b5ed7,
+                    0 0 10px rgba(13, 110, 253, 0.35);
+            transform: translateX(3px);
+        }
+
+        /* Hiệu ứng hover trên mục con */
+        .nav-sub li a:hover {
+            background: #eaf2ff;
+            color: #0b5ed7;
+            transform: translateX(3px);
+        }
+
+        /* Giãn đều nhẹ các dòng */
+        .nav-main > li {
+            margin: 4px 0;
+        }
+        .nav-main > li + li {
+            margin-top: 4px; /* khoảng cách đều giữa các dòng chính */
+        }
+
+        /* Giữ lại đường phân cách nhẹ sau Trang chủ */
+        .nav-main > li:first-child {
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+
+        /************************************************************
+         * 💧 HIỆU ỨNG RIPPLE CLICK
+         ************************************************************/
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: rgba(13, 110, 253, 0.2);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .ripple.animate::after {
+            animation: rippleEffect 0.6s ease-out;
+        }
+
+        @keyframes rippleEffect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /************************************************************
+         * ⚙️ FOOTER
+         ************************************************************/
+        .sidebar-footer {
+            border-top: 1px solid #f1f3f5;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            color: #6c757d;
+            background: #f8f9fa;
+        }
+        /* Tăng sáng cho nhóm đang mở */
+        .nav-group.open > .nav-item-link {
+            background: #f3f8ff;
+            color: #0d6efd;
+            border-radius: 12px;
+        }
+
+        /************************************************************
+         * 💫 CHEVRON XOAY
+         ************************************************************/
+
     </style>
+
+    <!-- ⚙️ Script hiệu ứng -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const current = window.location.pathname;
+
+            // Kích hoạt link hiện tại (menu cha và menu con)
+            document.querySelectorAll(".nav-item-link[href], .nav-sub a[href]").forEach(a => {
+                const href = a.getAttribute("href");
+                if (href && href !== "#" && current.startsWith(href)) {
+                    a.classList.add("active");
+
+                    // Nếu là menu con -> mở nhóm cha
+                    const parentGroup = a.closest(".nav-group");
+                    if (parentGroup) {
+                        parentGroup.classList.add("open");
+                        const sub = parentGroup.querySelector(".nav-sub");
+                        if (sub) sub.classList.add("show");
+                        localStorage.setItem("menu-open", parentGroup.dataset.group);
+                    }
+                }
+            });
+
+            // Mở lại menu đã mở trước đó
+            const lastOpen = localStorage.getItem("menu-open");
+            if (lastOpen) {
+                const group = document.querySelector(`.nav-group[data-group="${lastOpen}"]`);
+                if (group) {
+                    group.classList.add("open");
+                    const sub = group.querySelector(".nav-sub");
+                    if (sub) sub.classList.add("show");
+                }
+            }
+
+            // Toggle nhóm menu cha
+            document.querySelectorAll(".nav-group-toggle").forEach(toggle => {
+                toggle.addEventListener("click", () => {
+                    const group = toggle.closest(".nav-group");
+                    const sub = group.querySelector(".nav-sub");
+                    const isOpen = sub.classList.contains("show");
+
+                    // Đóng tất cả trước khi mở cái mới
+                    document.querySelectorAll(".nav-sub").forEach(s => s.classList.remove("show"));
+                    document.querySelectorAll(".nav-group").forEach(g => g.classList.remove("open"));
+
+                    if (!isOpen) {
+                        sub.classList.add("show");
+                        group.classList.add("open");
+                        localStorage.setItem("menu-open", group.dataset.group);
+                    } else {
+                        localStorage.removeItem("menu-open");
+                    }
+                });
+            });
+
+            // 💧 Hiệu ứng ripple click
+            document.querySelectorAll(".ripple").forEach(el => {
+                el.addEventListener("click", function (e) {
+                    const ripple = this;
+                    const rect = ripple.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    ripple.style.setProperty("--ripple-x", `${x}px`);
+                    ripple.style.setProperty("--ripple-y", `${y}px`);
+
+                    ripple.classList.remove("animate");
+                    void ripple.offsetWidth;
+                    ripple.classList.add("animate");
+                });
+            });
+        });
+    </script>
 
 </aside>

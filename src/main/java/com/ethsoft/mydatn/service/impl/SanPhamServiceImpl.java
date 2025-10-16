@@ -3,7 +3,6 @@ package com.ethsoft.mydatn.service.impl;
 import com.ethsoft.mydatn.dto.SanPhamDTO;
 import com.ethsoft.mydatn.entity.SanPhamEntity;
 import com.ethsoft.mydatn.repository.*;
-import com.ethsoft.mydatn.repository.*;
 import com.ethsoft.mydatn.service.SanPhamService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -19,10 +18,11 @@ public class SanPhamServiceImpl implements SanPhamService {
     private final SanPhamRepository sanPhamRepo;
     private final ThuongHieuRepository thuongHieuRepo;
     private final DanhMucRepository danhMucRepo;
-    private final ChatLieuDeRepository chatLieuDeRepo;
-    private final ChatLieuVaiRepository chatLieuVaiRepo;
+    private final DeGiayRepository chatLieuDeRepo;
+    private final ChatLieuRepository chatLieuVaiRepo;
     private final XuatXuRepository xuatXuRepo;
     private final ModelMapper mapper;
+    private final SanPhamChiTietRepository sanPhamChiTietRepository;
 
     @Override
     public List<SanPhamDTO> getAll() {
@@ -36,16 +36,20 @@ public class SanPhamServiceImpl implements SanPhamService {
                     dto.setTrangThai(sp.getTrangThai());
                     dto.setNgayTao(sp.getNgayTao());
 
+                    // ✅ Gọi hàm tổng số lượng
+                    Integer tong = sanPhamChiTietRepository.tongSoLuongBySanPham(sp.getId());
+                    dto.setTongSoLuong(tong);
+
                     dto.setTenThuongHieu(sp.getThuongHieu() != null ? sp.getThuongHieu().getTenThuongHieu() : "-");
                     dto.setTenDanhMuc(sp.getDanhMuc() != null ? sp.getDanhMuc().getTenDanhMuc() : "-");
-                    dto.setTenChatLieuDe(sp.getChatLieuDe() != null ? sp.getChatLieuDe().getTenChatLieuDe() : "-");
-                    dto.setTenChatLieuVai(sp.getChatLieuVai() != null ? sp.getChatLieuVai().getTenChatLieuVai() : "-");
+                    dto.setTenDeGiay(sp.getDeGiay() != null ? sp.getDeGiay().getTenDeGiay() : "-");
+                    dto.setTenChatLieu(sp.getChatLieu() != null ? sp.getChatLieu().getTenChatLieu() : "-");
                     dto.setTenXuatXu(sp.getXuatXu() != null ? sp.getXuatXu().getTenXuatXu() : "-");
 
                     dto.setThuongHieuId(sp.getThuongHieu() != null ? sp.getThuongHieu().getId() : null);
                     dto.setDanhMucId(sp.getDanhMuc() != null ? sp.getDanhMuc().getId() : null);
-                    dto.setChatLieuDeId(sp.getChatLieuDe() != null ? sp.getChatLieuDe().getId() : null);
-                    dto.setChatLieuVaiId(sp.getChatLieuVai() != null ? sp.getChatLieuVai().getId() : null);
+                    dto.setDeGiayId(sp.getDeGiay() != null ? sp.getDeGiay().getId() : null);
+                    dto.setChatLieuId(sp.getChatLieu() != null ? sp.getChatLieu().getId() : null);
                     dto.setXuatXuId(sp.getXuatXu() != null ? sp.getXuatXu().getId() : null);
 
                     return dto;
@@ -60,8 +64,8 @@ public class SanPhamServiceImpl implements SanPhamService {
                     SanPhamDTO dto = mapper.map(sp, SanPhamDTO.class);
                     if (sp.getThuongHieu() != null) dto.setTenThuongHieu(sp.getThuongHieu().getTenThuongHieu());
                     if (sp.getDanhMuc() != null) dto.setTenDanhMuc(sp.getDanhMuc().getTenDanhMuc());
-                    if (sp.getChatLieuDe() != null) dto.setTenChatLieuDe(sp.getChatLieuDe().getTenChatLieuDe());
-                    if (sp.getChatLieuVai() != null) dto.setTenChatLieuVai(sp.getChatLieuVai().getTenChatLieuVai());
+                    if (sp.getDeGiay() != null) dto.setTenDeGiay(sp.getDeGiay().getTenDeGiay());
+                    if (sp.getChatLieu() != null) dto.setTenChatLieu(sp.getChatLieu().getTenChatLieu());
                     if (sp.getXuatXu() != null) dto.setTenXuatXu(sp.getXuatXu().getTenXuatXu());
                     return dto;
                 }).orElse(null);
@@ -81,10 +85,10 @@ public class SanPhamServiceImpl implements SanPhamService {
             entity.setThuongHieu(thuongHieuRepo.findById(dto.getThuongHieuId()).orElse(null));
         if (dto.getDanhMucId() != null)
             entity.setDanhMuc(danhMucRepo.findById(dto.getDanhMucId()).orElse(null));
-        if (dto.getChatLieuDeId() != null)
-            entity.setChatLieuDe(chatLieuDeRepo.findById(dto.getChatLieuDeId()).orElse(null));
-        if (dto.getChatLieuVaiId() != null)
-            entity.setChatLieuVai(chatLieuVaiRepo.findById(dto.getChatLieuVaiId()).orElse(null));
+        if (dto.getDeGiayId() != null)
+            entity.setDeGiay(chatLieuDeRepo.findById(dto.getDeGiayId()).orElse(null));
+        if (dto.getChatLieuId() != null)
+            entity.setChatLieu(chatLieuVaiRepo.findById(dto.getChatLieuId()).orElse(null));
         if (dto.getXuatXuId() != null)
             entity.setXuatXu(xuatXuRepo.findById(dto.getXuatXuId()).orElse(null));
 
@@ -104,10 +108,10 @@ public class SanPhamServiceImpl implements SanPhamService {
             entity.setThuongHieu(thuongHieuRepo.findById(dto.getThuongHieuId()).orElse(null));
         if (dto.getDanhMucId() != null)
             entity.setDanhMuc(danhMucRepo.findById(dto.getDanhMucId()).orElse(null));
-        if (dto.getChatLieuDeId() != null)
-            entity.setChatLieuDe(chatLieuDeRepo.findById(dto.getChatLieuDeId()).orElse(null));
-        if (dto.getChatLieuVaiId() != null)
-            entity.setChatLieuVai(chatLieuVaiRepo.findById(dto.getChatLieuVaiId()).orElse(null));
+        if (dto.getDeGiayId() != null)
+            entity.setDeGiay(chatLieuDeRepo.findById(dto.getDeGiayId()).orElse(null));
+        if (dto.getChatLieuId() != null)
+            entity.setChatLieu(chatLieuVaiRepo.findById(dto.getChatLieuId()).orElse(null));
         if (dto.getXuatXuId() != null)
             entity.setXuatXu(xuatXuRepo.findById(dto.getXuatXuId()).orElse(null));
 

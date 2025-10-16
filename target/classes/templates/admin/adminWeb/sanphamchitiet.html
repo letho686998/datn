@@ -60,7 +60,7 @@
 
 
         .page-content-section {
-            height: calc(100vh - 40px);
+            height: calc(100vh - 60px);
             box-sizing: border-box;
             padding-bottom: 0;
         }
@@ -206,6 +206,79 @@
         .dropdown-item:hover {
             background: #e7f1ff;
         }
+
+        /* 🎨 Ô dropdown Sắp xếp – giống ô màu sắc */
+        #sortSelectInput {
+            cursor: pointer;
+            background-color: #fff;
+            border: 1.5px solid #d0d7de;
+            border-radius: 8px;
+            height: 34px;
+            font-size: 0.9rem;
+            color: #001f3f;
+            transition: all 0.2s ease;
+            padding-right: 28px;
+            position: relative;
+        }
+
+        /* Mũi tên xuống ảo */
+        #sortSelectInput::after {
+            content: "\f078";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: #6b7280;
+            pointer-events: none;
+        }
+
+        /* Hover & Focus */
+        #sortSelectInput:hover,
+        #sortSelectInput:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.15);
+            outline: none;
+        }
+
+        /* Danh sách dropdown */
+        #sortSelectList {
+            display: none;
+            position: absolute;
+            top: 38px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 99;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.2s ease;
+        }
+
+        #sortSelectList.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #sortSelectList .dropdown-item {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #sortSelectList .dropdown-item:hover {
+            background-color: #e7f1ff;
+            color: #007bff;
+        }
+
 
         /***************************************************
  * 5️⃣  KHU VỰC UPLOAD ẢNH – GIAO DIỆN SHOPEE STYLE
@@ -542,17 +615,23 @@
             background: #fff;
             margin-top: 12px;
             flex: 1;
-            overflow-y: visible !important;   /* Không cuộn dọc */
-            overflow-x: visible !important;                 /* Cuộn ngang nếu cần */
-            border: none;                     /* ❌ Bỏ viền ngoài */
-            box-shadow: none;                 /* ❌ Bỏ bóng */
-            padding-bottom: 0;                /* Không tạo khoảng thừa dưới */
+            overflow-y: visible !important;
+            /* Không cuộn dọc */
+            overflow-x: visible !important;
+            /* Cuộn ngang nếu cần */
+            border: none;
+            /* ❌ Bỏ viền ngoài */
+            box-shadow: none;
+            /* ❌ Bỏ bóng */
+            padding-bottom: 0;
+            /* Không tạo khoảng thừa dưới */
         }
 
         /* Thanh cuộn mảnh & tinh tế */
         .table-container::-webkit-scrollbar {
             height: 6px;
         }
+
         .table-container::-webkit-scrollbar-thumb {
             background-color: #ccc;
             border-radius: 3px;
@@ -621,17 +700,20 @@
          ***************************************************/
         .table th:nth-child(1),
         .table td:nth-child(1) {
-            width: 45px; /* STT */
+            width: 45px;
+            /* STT */
         }
 
         .table th:nth-child(2),
         .table td:nth-child(2) {
-            width: 90px; /* Mã SPCT */
+            width: 90px;
+            /* Mã SPCT */
         }
 
         .table th:nth-child(3),
         .table td:nth-child(3) {
-            min-width: 90px; /* Tên sản phẩm */
+            min-width: 90px;
+            /* Tên sản phẩm */
             /*text-align: left;*/
         }
 
@@ -639,35 +721,41 @@
         .table td:nth-child(4),
         .table th:nth-child(5),
         .table td:nth-child(5) {
-            width: 90px; /* Màu sắc / Kích cỡ */
+            width: 90px;
+            /* Màu sắc / Kích cỡ */
         }
 
         .table th:nth-child(6),
         .table td:nth-child(6) {
-            width: 90px; /* Đơn giá */
+            width: 90px;
+            /* Đơn giá */
             /*text-align: right;*/
         }
 
         .table th:nth-child(7),
         .table td:nth-child(7) {
-            width: 80px; /* SLT */
+            width: 80px;
+            /* SLT */
         }
 
         .table th:nth-child(8),
         .table td:nth-child(8) {
-            width: 90px; /* Trạng thái */
+            width: 90px;
+            /* Trạng thái */
         }
 
         .table th:nth-child(9),
         .table td:nth-child(9) {
-            width: 70px; /* Ảnh bìa */
+            width: 70px;
+            /* Ảnh bìa */
         }
 
         .table th:nth-child(10),
         .table td:nth-child(10),
         .table th:nth-child(12),
         .table td:nth-child(12) {
-            min-width: 100px; /* Người tạo / Người cập nhật */
+            min-width: 100px;
+            /* Người tạo / Người cập nhật */
             /*text-align: left;*/
         }
 
@@ -675,12 +763,14 @@
         .table td:nth-child(11),
         .table th:nth-child(13),
         .table td:nth-child(13) {
-            width: 100px; /* Ngày tạo / cập nhật */
+            width: 100px;
+            /* Ngày tạo / cập nhật */
         }
 
         .table th:nth-child(14),
         .table td:nth-child(14) {
-            width: 90px; /* Thao tác */
+            width: 90px;
+            /* Thao tác */
         }
 
         /***************************************************
@@ -713,14 +803,18 @@
         @media (max-width: 992px) {
             .table {
                 font-size: 0.82rem;
-                min-width: 1100px; /* Cho phép cuộn ngang */
+                min-width: 1100px;
+                /* Cho phép cuộn ngang */
             }
         }
 
         @media (max-width: 576px) {
-            .table th, .table td {
+
+            .table th,
+            .table td {
                 padding: 6px 4px;
             }
+
             .table-container {
                 border-radius: 6px;
             }
@@ -730,7 +824,8 @@
  * ✂️  RÚT GỌN NỘI DUNG DÀI — HIỆU ỨNG ELLIPSIS
  ***************************************************/
         .table td.truncate {
-            max-width: 160px;           /* Giới hạn chiều rộng mặc định */
+            max-width: 160px;
+            /* Giới hạn chiều rộng mặc định */
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -739,9 +834,14 @@
         }
 
         /* Riêng từng cột có độ dài khác nhau */
-        .table td.truncate.ten-san-pham { max-width: 140px; }
+        .table td.truncate.ten-san-pham {
+            max-width: 140px;
+        }
+
         .table td.truncate.ngay-tao,
-        .table td.truncate.ngay-cap-nhat { max-width: 110px; }
+        .table td.truncate.ngay-cap-nhat {
+            max-width: 110px;
+        }
 
         .table td.truncate:hover {
             background-color: #f1f6ff;
@@ -783,10 +883,10 @@
             overflow: hidden;
             background: #f6f7f8;
             background-image: linear-gradient(to right,
-            #f6f7f8 0%,
-            #edeef1 20%,
-            #f6f7f8 40%,
-            #f6f7f8 100%);
+                    #f6f7f8 0%,
+                    #edeef1 20%,
+                    #f6f7f8 40%,
+                    #f6f7f8 100%);
             background-repeat: no-repeat;
             background-size: 800px 100%;
             animation: shimmer 1.2s linear infinite forwards;
@@ -826,21 +926,67 @@
             padding: 4px 2px;
         }
 
+        /* 🎨 Dropdown sắp xếp hiện đại */
         #sort-select {
-            min-width: 150px;
-            height: 34px;
-            font-size: 0.85rem;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            background-color: #fff;
-            color: #333;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            min-width: 200px;
+            height: 36px;
+            padding: 4px 32px 4px 12px;
+            /* tạo không gian cho icon mũi tên */
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #001f3f;
+            /* xanh đậm để đồng bộ header */
+            background: #fff;
+            border: 1.5px solid #d0d7de;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            appearance: none;
+            /* ẩn mũi tên mặc định */
+            background-image: linear-gradient(45deg, transparent 50%, #007bff 50%),
+                linear-gradient(135deg, #007bff 50%, transparent 50%);
+            background-position: calc(100% - 18px) 13px, calc(100% - 13px) 13px;
+            /* vị trí mũi tên */
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+            transition: all 0.25s ease;
         }
+
+        /* 🟦 Hover: sáng nhẹ viền + đổ bóng */
+        #sort-select:hover {
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.15);
+        }
+
+        /* 🟩 Focus: viền đậm và bóng mờ */
         #sort-select:focus {
-            border-color: #80bdff;
-            box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.25);
         }
+
+        /* 🌙 Dark mode (nếu bạn dùng theme tối sau này) */
+        body.dark-mode #sort-select {
+            background-color: #1f2937;
+            color: #f3f4f6;
+            border-color: #374151;
+        }
+
+
+        /*#sort-select {*/
+        /*    min-width: 150px;*/
+        /*    height: 34px;*/
+        /*    font-size: 0.85rem;*/
+        /*    border: 1px solid #ced4da;*/
+        /*    border-radius: 6px;*/
+        /*    background-color: #fff;*/
+        /*    color: #333;*/
+        /*    cursor: pointer;*/
+        /*    transition: all 0.2s ease;*/
+        /*}*/
+        /*#sort-select:focus {*/
+        /*    border-color: #80bdff;*/
+        /*    box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);*/
+        /*}*/
 
 
         /* Ô tìm kiếm */
@@ -989,9 +1135,18 @@
         }
 
         /* Giữ màu gốc Bootstrap */
-        .btn-success { background-color: #28a745 !important; }
-        .btn-warning { background-color: #ffc107 !important; color: #212529 !important; }
-        .btn-danger  { background-color: #dc3545 !important; }
+        .btn-success {
+            background-color: #28a745 !important;
+        }
+
+        .btn-warning {
+            background-color: #ffc107 !important;
+            color: #212529 !important;
+        }
+
+        .btn-danger {
+            background-color: #dc3545 !important;
+        }
 
         /* Hover – chỉ tối đi nhẹ */
         .btn-success:hover,
@@ -1019,18 +1174,54 @@
             pointer-events: none;
             position: relative;
         }
+
         #upload-container.loading::after {
             content: "Đang xử lý...";
             position: absolute;
-            top: 50%; left: 50%;
+            top: 50%;
+            left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(255,255,255,0.8);
+            background: rgba(255, 255, 255, 0.8);
             padding: 6px 14px;
             border-radius: 6px;
             font-size: 13px;
             color: #007bff;
         }
 
+        /* 🌟 Hiệu ứng mở popup mượt */
+        .modal.fade .modal-dialog {
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal.fade.show .modal-dialog {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* 📦 Popup form rộng hơn và thoáng */
+        #spctModal .modal-content {
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        /* 💡 Header nổi bật */
+        #spctModal .modal-header {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            color: #fff;
+            border-bottom: none;
+        }
+
+        /* ⚙️ Nút hành động giống trang chính */
+        #spctModal .btn-group-vertical .btn {
+            width: 72px;
+            height: 32px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
     </style>
 
 
@@ -1039,110 +1230,117 @@
 <body>
     <section layout:fragment="content" class="page-content-section container-fluid">
         <div class="card shadow-sm border-0">
-            <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background: #001f3f">
+            <div class="card-header text-white py-2 d-flex justify-content-between align-items-center"
+                style="background: #001f3f">
                 <h5 class="mb-1 mt-1"><i class="fas fa-boxes"></i> Quản lý sản phẩm chi tiết</h5>
             </div>
 
             <div class="card-body">
-                <form id="spct-form" class="spct-form">
-                    <!-- Cột trái -->
-                    <div class="col-left">
-                        <!-- Hàng 1 -->
-                        <div class="form-row">
-                            <div class="col"><input type="text" class="form-control" id="maSPCT"
-                                    placeholder="Mã SPCT (auto)" readonly></div>
-                            <div class="col position-relative">
-                                <input type="text" class="form-control dropdown-input" id="sanPhamInput"
-                                    placeholder="Chọn sản phẩm" readonly>
-                                <div class="dropdown-list" id="sanPhamList"></div>
-                            </div>
-                        </div>
+                <!--                <form id="spct-form" class="spct-form">-->
+                <!--                    &lt;!&ndash; Cột trái &ndash;&gt;-->
+                <!--                    <div class="col-left">-->
+                <!--                        &lt;!&ndash; Hàng 1 &ndash;&gt;-->
+                <!--                        <div class="form-row">-->
+                <!--                            <div class="col"><input type="text" class="form-control" id="maSPCT"-->
+                <!--                                    placeholder="Mã SPCT (auto)" readonly></div>-->
+                <!--                            <div class="col position-relative">-->
+                <!--                                <input type="text" class="form-control dropdown-input" id="sanPhamInput"-->
+                <!--                                    placeholder="Chọn sản phẩm" readonly>-->
+                <!--                                <div class="dropdown-list" id="sanPhamList"></div>-->
+                <!--                            </div>-->
+                <!--                        </div>-->
 
-                        <!-- Hàng 2 -->
-                        <div class="form-row">
-                            <div class="col position-relative">
-                                <input type="text" class="form-control dropdown-input" id="mauSacInput"
-                                    placeholder="Chọn màu sắc" readonly>
-                                <div class="dropdown-list" id="mauSacList"></div>
-                            </div>
-                            <div class="col position-relative">
-                                <input type="text" class="form-control dropdown-input" id="kichCoInput"
-                                    placeholder="Chọn kích cỡ" readonly>
-                                <div class="dropdown-list" id="kichCoList"></div>
-                            </div>
-                            <div class="col position-relative">
-                                <input type="text" class="form-control dropdown-input" id="trangThaiInput"
-                                    placeholder="Trạng thái" readonly>
-                                <div class="dropdown-list" id="trangThaiList">
-                                    <div class="dropdown-item" data-id="1">Đang kinh doanh</div>
-                                    <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>
-                                </div>
-                            </div>
-                        </div>
+                <!--                        &lt;!&ndash; Hàng 2 &ndash;&gt;-->
+                <!--                        <div class="form-row">-->
+                <!--                            <div class="col position-relative">-->
+                <!--                                <input type="text" class="form-control dropdown-input" id="mauSacInput"-->
+                <!--                                    placeholder="Chọn màu sắc" readonly>-->
+                <!--                                <div class="dropdown-list" id="mauSacList"></div>-->
+                <!--                            </div>-->
+                <!--                            <div class="col position-relative">-->
+                <!--                                <input type="text" class="form-control dropdown-input" id="kichCoInput"-->
+                <!--                                    placeholder="Chọn kích cỡ" readonly>-->
+                <!--                                <div class="dropdown-list" id="kichCoList"></div>-->
+                <!--                            </div>-->
+                <!--                            <div class="col position-relative">-->
+                <!--                                <input type="text" class="form-control dropdown-input" id="trangThaiInput"-->
+                <!--                                    placeholder="Trạng thái" readonly>-->
+                <!--                                <div class="dropdown-list" id="trangThaiList">-->
+                <!--                                    <div class="dropdown-item" data-id="1">Đang kinh doanh</div>-->
+                <!--                                    <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>-->
+                <!--                                </div>-->
+                <!--                            </div>-->
+                <!--                        </div>-->
 
-                        <!-- Hàng 3 -->
-                        <div class="form-row">
-                            <div class="col">
-                                <input type="number" class="form-control" id="donGia" placeholder="Đơn giá">
-                            </div>
+                <!--                        &lt;!&ndash; Hàng 3 &ndash;&gt;-->
+                <!--                        <div class="form-row">-->
+                <!--                            <div class="col">-->
+                <!--                                <input type="number" class="form-control" id="donGia" placeholder="Đơn giá">-->
+                <!--                            </div>-->
 
-                            <div class="col">
-                                <input type="number" class="form-control" id="soLuongTon" placeholder="Số lượng tồn">
-                            </div>
+                <!--                            <div class="col">-->
+                <!--                                <input type="number" class="form-control" id="soLuongTon" placeholder="Số lượng tồn">-->
+                <!--                            </div>-->
 
-                            <div class="col">
-                                <input type="text" class="form-control" id="nguoiTao" placeholder="Người tạo" readonly>
-                            </div>
+                <!--                            <div class="col">-->
+                <!--                                <input type="text" class="form-control" id="nguoiTao" placeholder="Người tạo" readonly>-->
+                <!--                            </div>-->
 
-                            <div class="col">
-                                <input type="text" class="form-control" id="nguoiCapNhat" placeholder="Người cập nhật"
-                                    readonly>
-                            </div>
-                        </div>
-                    </div>
+                <!--                            <div class="col">-->
+                <!--                                <input type="text" class="form-control" id="nguoiCapNhat" placeholder="Người cập nhật"-->
+                <!--                                    readonly>-->
+                <!--                            </div>-->
+                <!--                        </div>-->
+                <!--                    </div>-->
 
-                    <!-- Cột phải -->
-                    <div class="col-right">
-                        <div class="upload-container" id="upload-container">
-                            <input type="file" id="image-input" multiple accept="image/*">
-                            <div class="upload-placeholder">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <span>Kéo hoặc chọn ảnh</span>
-                            </div>
-                            <div id="preview-container" class="preview-container"></div>
-                        </div>
+                <!--                    &lt;!&ndash; Cột phải &ndash;&gt;-->
+                <!--                    <div class="col-right">-->
+                <!--                        <div class="upload-container" id="upload-container">-->
+                <!--                            <input type="file" id="image-input" multiple accept="image/*">-->
+                <!--                            <div class="upload-placeholder">-->
+                <!--                                <i class="fas fa-cloud-upload-alt"></i>-->
+                <!--                                <span>Kéo hoặc chọn ảnh</span>-->
+                <!--                            </div>-->
+                <!--                            <div id="preview-container" class="preview-container"></div>-->
+                <!--                        </div>-->
 
 
-                        <div class="btn-group-vertical mt-2">
-                            <button type="button" class="btn btn-primary btn-sm mb-2" id="btn-add">
-                                <i class="fas fa-plus"></i> <span>Thêm</span>
-                            </button>
-                            <button type="button" class="btn btn-success btn-sm mb-2" id="btn-update">
-                                <i class="fas fa-save"></i> <span>Lưu</span>
-                            </button>
-                            <button type="reset" class="btn btn-warning btn-sm text-white" id="btn-reset">
-                                <i class="fas fa-undo"></i> <span>Mới</span>
-                            </button>
-                        </div>
+                <!--                        <div class="btn-group-vertical mt-2">-->
+                <!--                            <button type="button" class="btn btn-primary btn-sm mb-2" id="btn-add">-->
+                <!--                                <i class="fas fa-plus"></i> <span>Thêm</span>-->
+                <!--                            </button>-->
+                <!--                            <button type="button" class="btn btn-success btn-sm mb-2" id="btn-update">-->
+                <!--                                <i class="fas fa-save"></i> <span>Lưu</span>-->
+                <!--                            </button>-->
+                <!--                            <button type="reset" class="btn btn-warning btn-sm text-white" id="btn-reset">-->
+                <!--                                <i class="fas fa-undo"></i> <span>Mới</span>-->
+                <!--                            </button>-->
+                <!--                        </div>-->
 
-                    </div>
-                </form>
+                <!--                    </div>-->
+                <!--                </form>-->
 
                 <div class="table-container mt-3">
                     <!-- 🔍 Ô tìm kiếm + Nút lọc trạng thái -->
                     <div class="search-filter-bar">
-                        <input type="text" id="search-input"
-                               class="form-control form-control-sm"
-                               placeholder="Tìm kiếm sản phẩm chi tiết (Tên, Mã, Màu, Kích cỡ)">
+                        <input type="text" id="search-input" class="form-control form-control-sm"
+                            placeholder="Tìm kiếm sản phẩm chi tiết (Tên, Mã, Màu, Kích cỡ)">
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#spctModal">
+                            <i class="fas fa-box-open"></i> Thêm SPCT
+                        </button>
+
 
                         <div class="d-flex align-items-center gap-2">
-                            <select id="sort-select" class="form-select form-select-sm"
-                                    style="width: 180px; font-size: 0.85rem; border-radius: 6px;">
-                                <option value="maSPCT-asc">Mã SPCT ↑</option>
-                                <option value="maSPCT-desc">Mã SPCT ↓</option>
-                                <option value="date-desc" selected>Ngày cập nhật mới nhất</option>
-                                <option value="date-asc">Ngày cập nhật cũ nhất</option>
-                            </select>
+                            <div class="position-relative" style="min-width:180px;">
+                                <input type="text" class="form-control dropdown-input" id="sortSelectInput"
+                                    placeholder="Sắp xếp theo" readonly value="Ngày cập nhật mới nhất">
+                                <div class="dropdown-list" id="sortSelectList">
+                                    <div class="dropdown-item" data-value="maSPCT-asc">Mã SPCT ↑ (A → Z)</div>
+                                    <div class="dropdown-item" data-value="maSPCT-desc">Mã SPCT ↓ (Z → A)</div>
+                                    <div class="dropdown-item" data-value="date-desc">Ngày cập nhật mới nhất</div>
+                                    <div class="dropdown-item" data-value="date-asc">Ngày cập nhật cũ nhất</div>
+                                </div>
+                            </div>
 
                             <div class="btn-group btn-group-sm" role="group" id="status-filters">
                                 <button type="button" class="btn btn-outline-secondary active" data-status="all">
@@ -1193,7 +1391,110 @@
 
             </div>
         </div>
+
+
+
     </section>
+    <!-- 🪟 POPUP THÊM / SỬA SẢN PHẨM CHI TIẾT -->
+    <div class="modal fade" id="spctModal" tabindex="-1" aria-labelledby="spctModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content rounded-3 shadow-lg border-0">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h6 class="modal-title fw-semibold" id="spctModalLabel">
+                        <i class="fas fa-box-open"></i> Thêm / Cập nhật sản phẩm chi tiết
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-3">
+                    <!-- ✅ GIỮ NGUYÊN TOÀN BỘ FORM GỐC -->
+                    <form id="spct-form" class="spct-form">
+                        <!-- Cột trái -->
+                        <div class="col-left">
+                            <!-- Hàng 1 -->
+                            <div class="form-row">
+                                <div class="col">
+                                    <input type="text" class="form-control" id="maSPCT" placeholder="Mã SPCT (auto)"
+                                        readonly>
+                                </div>
+                                <div class="col position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="sanPhamInput"
+                                        placeholder="Chọn sản phẩm" readonly>
+                                    <div class="dropdown-list" id="sanPhamList"></div>
+                                </div>
+                            </div>
+
+                            <!-- Hàng 2 -->
+                            <div class="form-row">
+                                <div class="col position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="mauSacInput"
+                                        placeholder="Chọn màu sắc" readonly>
+                                    <div class="dropdown-list" id="mauSacList"></div>
+                                </div>
+                                <div class="col position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="kichCoInput"
+                                        placeholder="Chọn kích cỡ" readonly>
+                                    <div class="dropdown-list" id="kichCoList"></div>
+                                </div>
+                                <div class="col position-relative">
+                                    <input type="text" class="form-control dropdown-input" id="trangThaiInput"
+                                        placeholder="Trạng thái" readonly>
+                                    <div class="dropdown-list" id="trangThaiList">
+                                        <div class="dropdown-item" data-id="1">Đang kinh doanh</div>
+                                        <div class="dropdown-item" data-id="0">Ngừng kinh doanh</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Hàng 3 -->
+                            <div class="form-row">
+                                <div class="col">
+                                    <input type="number" class="form-control" id="donGia" placeholder="Đơn giá">
+                                </div>
+                                <div class="col">
+                                    <input type="number" class="form-control" id="soLuongTon"
+                                        placeholder="Số lượng tồn">
+                                </div>
+                                <div class="col">
+                                    <input type="text" class="form-control" id="nguoiTao" placeholder="Người tạo"
+                                        readonly>
+                                </div>
+                                <div class="col">
+                                    <input type="text" class="form-control" id="nguoiCapNhat"
+                                        placeholder="Người cập nhật" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải -->
+                        <div class="col-right">
+                            <div class="upload-container" id="upload-container">
+                                <input type="file" id="image-input" multiple accept="image/*">
+                                <div class="upload-placeholder">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Kéo hoặc chọn ảnh</span>
+                                </div>
+                                <div id="preview-container" class="preview-container"></div>
+                            </div>
+
+                            <div class="btn-group-vertical mt-2">
+                                <button type="button" class="btn btn-primary btn-sm mb-2" id="btn-add">
+                                    <i class="fas fa-plus"></i> <span>Thêm</span>
+                                </button>
+                                <button type="button" class="btn btn-success btn-sm mb-2" id="btn-update">
+                                    <i class="fas fa-save"></i> <span>Lưu</span>
+                                </button>
+                                <button type="reset" class="btn btn-warning btn-sm text-white" id="btn-reset">
+                                    <i class="fas fa-undo"></i> <span>Mới</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div layout:fragment="scripts">
         <script th:inline="javascript">
@@ -1477,14 +1778,55 @@
                 });
 
 
+                // /* =====================================================
+                // * 7️⃣ DROPDOWN CHỌN DỮ LIỆU
+                // * ===================================================== */
+                //
+                // // 🟩 Mở/đóng danh sách dropdown khi click vào input
+                // $(document).on('click', '.dropdown-input', function (e) {
+                //     e.stopPropagation(); // tránh lan ra document
+                //     const listId = '#' + $(this).attr('id').replace('Input', 'List');
+                //
+                //     // Ẩn tất cả danh sách khác
+                //     $('.dropdown-list').not(listId).removeClass('show');
+                //
+                //     // Toggle danh sách tương ứng
+                //     $(listId).toggleClass('show');
+                // });
+                //
+                // // 🟨 Khi người dùng chọn một item trong dropdown
+                // $(document).on('click', '.dropdown-item', function (e) {
+                //     e.stopPropagation();
+                //
+                //     const id = $(this).data('id');
+                //     const text = $(this).text().trim();
+                //     const listId = $(this).parent().attr('id');
+                //     const inputId = '#' + listId.replace('List', 'Input');
+                //
+                //     // Gán giá trị và id vào input
+                //     $(inputId).val(text).data('id', id);
+                //
+                //     // Ẩn dropdown sau khi chọn
+                //     $(this).parent().removeClass('show');
+                // });
+                //
+                // // 🟥 Ẩn dropdown khi click ra ngoài
+                // $(document).on('click', function (e) {
+                //     if (!$(e.target).closest('.dropdown-input, .dropdown-list').length) {
+                //         $('.dropdown-list').removeClass('show');
+                //     }
+                // });
                 /* =====================================================
-                * 7️⃣ DROPDOWN CHỌN DỮ LIỆU
-                * ===================================================== */
+ * 7️⃣ DROPDOWN CHỌN DỮ LIỆU (ĐÃ FIX HOẠT ĐỘNG CỦA "SẮP XẾP THEO")
+ * ===================================================== */
 
                 // 🟩 Mở/đóng danh sách dropdown khi click vào input
-                $(document).on('click', '.dropdown-input', function (e) {
-                    e.stopPropagation(); // tránh lan ra document
+                $(document).off('click.dd').on('click.dd', '.dropdown-input', function (e) {
+                    e.stopPropagation();
                     const listId = '#' + $(this).attr('id').replace('Input', 'List');
+
+                    // Nếu là dropdown Sắp xếp -> để handler riêng xử lý
+                    if (listId === '#sortSelectList') return;
 
                     // Ẩn tất cả danh sách khác
                     $('.dropdown-list').not(listId).removeClass('show');
@@ -1493,8 +1835,8 @@
                     $(listId).toggleClass('show');
                 });
 
-                // 🟨 Khi người dùng chọn một item trong dropdown
-                $(document).on('click', '.dropdown-item', function (e) {
+                // 🟨 Khi người dùng chọn một item trong dropdown thường (SP, Màu, Kích cỡ, Trạng thái)
+                $(document).off('click.ddItem').on('click.ddItem', '.dropdown-list:not(#sortSelectList) .dropdown-item', function (e) {
                     e.stopPropagation();
 
                     const id = $(this).data('id');
@@ -1510,9 +1852,40 @@
                 });
 
                 // 🟥 Ẩn dropdown khi click ra ngoài
-                $(document).on('click', function (e) {
+                $(document).off('click.ddClose').on('click.ddClose', function (e) {
                     if (!$(e.target).closest('.dropdown-input, .dropdown-list').length) {
                         $('.dropdown-list').removeClass('show');
+                    }
+                });
+
+
+                /* =====================================================
+                 * 7.1️⃣ DROPDOWN "SẮP XẾP THEO" (RIÊNG BIỆT)
+                 * ===================================================== */
+
+                // 🟩 Mở dropdown sắp xếp
+                $(document).off('click.sortOpen').on('click.sortOpen', '#sortSelectInput', function (e) {
+                    e.stopPropagation();
+                    $('#sortSelectList').toggleClass('show');
+                });
+
+                // 🟨 Khi chọn item trong dropdown sắp xếp
+                $(document).off('click.sortPick').on('click.sortPick', '#sortSelectList .dropdown-item', function (e) {
+                    e.stopPropagation();
+                    const value = $(this).data('value');
+                    const text = $(this).text().trim();
+
+                    $('#sortSelectInput').val(text).data('value', value);
+                    $('#sortSelectList').removeClass('show');
+
+                    // Gọi lại hàm render bảng sau khi đổi thứ tự sắp xếp
+                    filterAndRenderTable();
+                });
+
+                // 🟥 Click ngoài để đóng dropdown
+                $(document).off('click.sortClose').on('click.sortClose', function (e) {
+                    if (!$(e.target).closest('#sortSelectInput, #sortSelectList').length) {
+                        $('#sortSelectList').removeClass('show');
                     }
                 });
 
@@ -1736,17 +2109,24 @@
                     }
 
                     // 🔢 3️⃣ Sắp xếp theo lựa chọn người dùng
-                    const sortOption = $('#sort-select').val();
-                    filtered = [...filtered]; // clone để tránh mutate cache
+                    const sortOption = $('#sortSelectInput').data('value') || 'date-desc';
 
                     if (sortOption === 'maSPCT-asc') {
                         filtered.sort((a, b) => (a.maSPCT || '').localeCompare(b.maSPCT || ''));
                     } else if (sortOption === 'maSPCT-desc') {
                         filtered.sort((a, b) => (b.maSPCT || '').localeCompare(a.maSPCT || ''));
                     } else if (sortOption === 'date-asc') {
-                        filtered.sort((a, b) => new Date(a.ngayCapNhat || a.ngayTao || 0) - new Date(b.ngayCapNhat || b.ngayTao || 0));
-                    } else if (sortOption === 'date-desc') {
-                        filtered.sort((a, b) => new Date(b.ngayCapNhat || b.ngayTao || 0) - new Date(a.ngayCapNhat || a.ngayTao || 0));
+                        filtered.sort(
+                            (a, b) =>
+                                new Date(a.ngayCapNhat || a.ngayTao || 0) -
+                                new Date(b.ngayCapNhat || b.ngayTao || 0)
+                        );
+                    } else { // 'date-desc' mặc định
+                        filtered.sort(
+                            (a, b) =>
+                                new Date(b.ngayCapNhat || b.ngayTao || 0) -
+                                new Date(a.ngayCapNhat || a.ngayTao || 0)
+                        );
                     }
 
 
@@ -2344,7 +2724,7 @@
                         await loadDropdownData();
 
                         // 4️⃣ Tải danh sách sản phẩm chi tiết (tất cả)
-                        await loadSPCTFiltered(null);
+                        await loadSPCTFiltered(PRODUCT_ID || null);
 
                         // 5️⃣ Reset vùng upload ảnh (tránh bị gán trạng thái cũ)
                         clearUploadState();
@@ -2359,11 +2739,6 @@
                     $('#sort-select').val('date-desc'); // mặc định sắp xếp theo ngày mới nhất
 
                 })();
-
-
-
-
-
 
             });
         </script>
